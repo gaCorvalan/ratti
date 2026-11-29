@@ -37,7 +37,7 @@ class SobraSueldoVistaTest {
         assertEquals(703_404L, vista.sobraAnterior)
         assertEquals("Enero", vista.mesSiguiente)
         assertEquals("Diciembre", vista.mesActual)
-        assertEquals("27/11", vista.fechaCortaInicio)
+        assertEquals("21/11", vista.fechaCortaInicio)
         assertEquals(ConceptoSobra.Visa, vista.lineasCicloCerrado[1].concepto)
         assertEquals(ConceptoSobra.Amex, vista.lineasCicloCerrado[2].concepto)
     }
@@ -89,8 +89,10 @@ class SobraSueldoVistaTest {
         )
         assertEquals(EstadoSobraSueldo.DiaDeCobro, sobraSueldoDe(normal, hoy).estado)
 
-        val cambio = sobraSueldoDe(normal, cierre.minusMonths(1).plusDays(1))
+        val inicio = LocalDate.of(2026, 11, 21)
+        val cambio = sobraSueldoDe(normal, inicio)
         assertEquals(EstadoSobraSueldo.CambioDeCiclo, cambio.estado)
+        assertEquals(EstadoSobraSueldo.EnRojo, sobraSueldoDe(normal, cierre.minusMonths(1).plusDays(1)).estado)
 
         val rojo = sobraSueldoDe(
             modelo(
@@ -119,6 +121,7 @@ class SobraSueldoVistaTest {
         gastos: Double? = 0.0,
         reintegros: Double? = 0.0,
         cobro: LocalDate? = null,
+        inicioCiclo: LocalDate? = LocalDate.of(2026, 11, 21),
     ) = ModeloFinanzas(
         ciclo = Ciclo(
             codigo = "2026-12",
@@ -148,6 +151,7 @@ class SobraSueldoVistaTest {
             tarjetasCicloCerrado = cerradas,
             gastosNoTarjetaCiclo = gastos,
             reintegrosCiclo = reintegros,
+            inicioCiclo = inicioCiclo,
         ),
     )
 }

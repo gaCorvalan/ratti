@@ -55,7 +55,7 @@ internal data class SobraSueldoVista(
     val hoy: LocalDate,
     val actualizado: LocalDate,
     val cierre: LocalDate,
-    val inicioCiclo: LocalDate,
+    val inicioCiclo: LocalDate?,
     val fechaCobro: LocalDate?,
     val sueldo: Long?,
     val vivienda: Long?,
@@ -68,7 +68,7 @@ internal data class SobraSueldoVista(
     val mesActual: String get() = nombreMes(YearMonth.from(cierre))
     val mesSiguiente: String get() = nombreMes(YearMonth.from(cierre).plusMonths(1))
     val fechaCortaCierre: String get() = fechaCorta(cierre)
-    val fechaCortaInicio: String get() = fechaCorta(inicioCiclo)
+    val fechaCortaInicio: String get() = inicioCiclo?.let(::fechaCorta).orEmpty()
     val fechaActualizacion: String get() = fechaLarga(actualizado)
     val esDiaDeCobro: Boolean get() = fechaCobro == hoy
 }
@@ -79,7 +79,7 @@ internal fun sobraSueldoDe(
 ): SobraSueldoVista {
     val ciclo = finanzas.ciclo
     val datos = finanzas.sobraSueldo
-    val inicioCiclo = ciclo.cierre.minusMonths(1).plusDays(1)
+    val inicioCiclo = datos.inicioCiclo
     val sueldoOriginal = datos.sueldo
     val sueldo = sueldoOriginal?.let(::pesosEnteros)
     val viviendaOriginal = datos.vivienda
@@ -101,8 +101,7 @@ internal fun sobraSueldoDe(
     val totalCerrado = tarjetasCerradas?.totalOriginal()
     val gastosNoTarjeta = datos.gastosNoTarjetaCiclo?.let(::pesosEnteros)
     val reintegros = datos.reintegrosCiclo?.let(::pesosEnteros)
-    val currentCostsKnown = viviendaOriginal != null && finanzas.tarjetas.isNotEmpty()
-    val mainAmount = if (sueldoOriginal != null && viviendaOriginal != null && currentCostsKnown) {
+    val mainAmount = if (sueldoOriginal != null && viviendaOriginal != null) {
         pesosEnteros(sueldoOriginal - totalTarjetasActualesOriginal - viviendaOriginal)
     } else null
     val previousAmount = if (
@@ -175,7 +174,8 @@ internal fun sobraSueldoDe(
         add(
             LineaSobra(
                 ConceptoSobra.GastosNoTarjeta,
-                "Desde el ${fechaCortaInicio(inicioCiclo)} · por ahora",
+                inicioCiclo?.let { "Desde el ${fechaCorta(it)} · por ahora" }
+                    ?: "En este ciclo · por ahora",
                 gastosNoTarjeta,
                 TipoImporteSobra.Gasto,
                 ColorPuntoSobra.Tinta,
@@ -184,7 +184,8 @@ internal fun sobraSueldoDe(
         add(
             LineaSobra(
                 ConceptoSobra.Reintegros,
-                "Lo que te devuelven desde el ${fechaCortaInicio(inicioCiclo)}",
+                inicioCiclo?.let { "Lo que te devuelven desde el ${fechaCorta(it)}" }
+                    ?: "Lo que te devuelven en este ciclo",
                 reintegros,
                 TipoImporteSobra.Reintegro,
                 ColorPuntoSobra.Lima,
@@ -286,8 +287,6 @@ private fun fechaCorta(fecha: LocalDate): String =
 
 private fun fechaLarga(fecha: LocalDate): String =
     "${fechaCorta(fecha)}/${fecha.year}"
-
-private fun fechaCortaInicio(fecha: LocalDate): String = fechaCorta(fecha)
 
 private val NOMBRES_MES = listOf(
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",

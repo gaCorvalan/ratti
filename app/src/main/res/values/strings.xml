@@ -24,7 +24,6 @@
     <string name="sobra_titulo_falta">TE VA A FALTAR DEL SUELDO</string>
     <string name="sobra_titulo_pantalla">Sobra del sueldo</string>
     <string name="sobra_chip_estimado">ESTIMADO</string>
-    <string name="sobra_chip_ejemplo">EJEMPLO</string>
     <string name="sobra_chip_falta_dato">FALTA UN DATO</string>
     <string name="sobra_falta_sueldo">Falta tu sueldo</string>
     <string name="sobra_falta_otro_dato">Falta un dato</string>
@@ -42,8 +41,8 @@
     <string name="sobra_pie_ver_detalle">Mirá el detalle de tus cuentas</string>
     <string name="sobra_pie_sin_sueldo_detalle">Visa, Amex y tu parte de la casa</string>
     <string name="sobra_pie_cobro_detalle">Del sueldo del %1$s, para vivir en %2$s</string>
-    <string name="sobra_pie_rojo_detalle">Ejemplo · baja con efectivo, sube con reintegros</string>
-    <string name="sobra_pie_cambio_detalle">Ejemplo · ahora es para vivir en %1$s</string>
+    <string name="sobra_pie_rojo_detalle">Baja con efectivo, sube con reintegros</string>
+    <string name="sobra_pie_cambio_detalle">Ahora es para vivir en %1$s</string>
     <string name="sobra_pie_detalle">Baja con efectivo y débito, sube con reintegros</string>
     <string name="sobra_visa">Visa</string>
     <string name="sobra_amex">Amex</string>

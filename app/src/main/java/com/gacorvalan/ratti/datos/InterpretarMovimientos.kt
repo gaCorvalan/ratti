@@ -63,20 +63,33 @@ internal fun ultimosMovimientos(movimientos: Grilla): List<Movimiento> {
         .map { it.aMovimiento() }
 }
 
-/** Gastos no hechos con tarjeta desde el comienzo del ciclo hasta [fin], inclusive. */
+/**
+ * Efectivo, débito, transferencia y Cuenta DNI del ciclo [codigoCiclo].
+ * La columna Ciclo decide: un movimiento del ciclo cerrado no entra aunque la fecha caiga ahora.
+ * Un monto negativo resta: es un reintegro cargado en Movimientos.
+ */
 internal fun gastosNoTarjeta(
     movimientos: Grilla,
-    inicio: LocalDate,
-    fin: LocalDate,
+    codigoCiclo: String,
 ): Double {
-    if (fin.isBefore(inicio)) return 0.0
     return leerMovimientos(movimientos)
         .asSequence()
         .filter { it.esGastoNoTarjeta }
-        .filter { it.fecha != null && it.fecha >= inicio && it.fecha <= fin }
+        .filter { it.ciclo == codigoCiclo }
         .filter { esMedioNoTarjeta(it.medio) }
-        .map { it.monto.coerceAtLeast(0.0) }
-        .sum()
+        .sumOf { it.monto }
+}
+
+/** Compras con Visa o Amex del ciclo, con el signo de la planilla. No usa gasto neto ni bruto. */
+internal fun sumaMovimientosTarjeta(
+    movimientos: Grilla,
+    codigoCiclo: String,
+): Double {
+    return leerMovimientos(movimientos)
+        .asSequence()
+        .filter { !esEjemplo(it.notas) && !esMovimientoDeAhorro(it.categoria) }
+        .filter { it.ciclo == codigoCiclo && esMedioTarjeta(it.medio) }
+        .sumOf { it.monto }
 }
 
 private data class FilaMovimiento(
@@ -217,8 +230,15 @@ private fun esMedioNoTarjeta(medio: String): Boolean {
     val normal = normalizar(medio)
     return normal == "efectivo" ||
         normal == "debito" ||
+        normal == "cuenta dni" ||
+        normal.startsWith("cuenta dni ") ||
         normal == "transferencia" ||
         normal.startsWith("transferencia ")
+}
+
+private fun esMedioTarjeta(medio: String): Boolean {
+    val normal = normalizar(medio)
+    return normal == "visa" || normal == "amex"
 }
 
 private val FilaMovimiento.esGastoNoTarjeta: Boolean

@@ -245,14 +245,16 @@ private fun SobraSueldoVista.estadoDebug(estado: EstadoSobraSueldo): SobraSueldo
         casaFila,
         LineaSobra(
             ConceptoSobra.GastosNoTarjeta,
-            "Desde el ${fechaCorta(inicioCiclo)} · por ahora",
+            inicioCiclo?.let { "Desde el ${fechaCorta(it)} · por ahora" }
+                ?: "En este ciclo · por ahora",
             gastosDelCiclo,
             TipoImporteSobra.Gasto,
             ColorPuntoSobra.Tinta,
         ),
         LineaSobra(
             ConceptoSobra.Reintegros,
-            "Lo que te devuelven desde el ${fechaCorta(inicioCiclo)}",
+            inicioCiclo?.let { "Lo que te devuelven desde el ${fechaCorta(it)}" }
+                ?: "Lo que te devuelven en este ciclo",
             reintegro,
             TipoImporteSobra.Reintegro,
             ColorPuntoSobra.Lima,
@@ -260,7 +262,7 @@ private fun SobraSueldoVista.estadoDebug(estado: EstadoSobraSueldo): SobraSueldo
     )
     return copy(
         estado = estado,
-        hoy = if (estado == EstadoSobraSueldo.CambioDeCiclo) inicioCiclo else hoy,
+        hoy = if (estado == EstadoSobraSueldo.CambioDeCiclo) inicioCiclo ?: hoy else hoy,
         fechaCobro = if (estado == EstadoSobraSueldo.DiaDeCobro) hoy else null,
         sueldo = if (estado == EstadoSobraSueldo.SinSueldo) null else sueldo,
         vivienda = vivienda,

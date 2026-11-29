@@ -135,14 +135,19 @@ internal data class SobraSueldo(
     val sueldo: Double? = null,
     /** Nulo mientras la planilla no tenga una fecha de cobro. */
     val fechaCobro: LocalDate? = null,
-    /** La parte de la vivienda que informa la planilla; no se estima si falta. */
+    /** Parte de Gabriel de la casa. No es el total «Casa (alquiler + servicios)». */
     val vivienda: Double? = null,
     /** Desglose disponible del ciclo de tarjeta ya cerrado. */
     val tarjetasCicloCerrado: TarjetasCicloCerrado? = null,
-    /** Efectivo, débito y transferencias dentro del ciclo en curso. */
+    /** Efectivo, débito, transferencias y Cuenta DNI del ciclo en curso. */
     val gastosNoTarjetaCiclo: Double? = null,
-    /** Reintegros del ciclo en curso, sin contar alquileres. */
+    /** Suma de Aportes del ciclo en curso. Equivale a «Total aportes» del semáforo. */
     val reintegrosCiclo: Double? = null,
+    /**
+     * Primer día del ciclo en curso.
+     * Sale de la columna Inicio del Historial, o del cierre anterior (Semáforo C6) más un día.
+     */
+    val inicioCiclo: LocalDate? = null,
 )
 
 internal data class TarjetasCicloCerrado(

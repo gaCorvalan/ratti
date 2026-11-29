@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -63,7 +62,6 @@ internal fun TarjetaSobraSueldo(
     val alCobrar = estado == EstadoSobraSueldo.DiaDeCobro
     val montoPrincipal = vista.sobraSiguiente
     val chips = when (estado) {
-        EstadoSobraSueldo.CambioDeCiclo, EstadoSobraSueldo.EnRojo -> R.string.sobra_chip_ejemplo
         EstadoSobraSueldo.SinSueldo, EstadoSobraSueldo.DatoIncompleto -> R.string.sobra_chip_falta_dato
         else -> R.string.sobra_chip_estimado
     }
@@ -146,7 +144,7 @@ internal fun TarjetaSobraSueldo(
                 estado == EstadoSobraSueldo.CambioDeCiclo -> stringResource(
                     R.string.sobra_cambio_ciclo_descripcion,
                     vista.mesSiguiente,
-                    fecha(vista.inicioCiclo),
+                    vista.inicioCiclo?.let(::fecha).orEmpty(),
                 )
                 else -> stringResource(R.string.sobra_descripcion, vista.mesSiguiente)
             },
