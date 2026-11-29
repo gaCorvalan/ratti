@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -55,6 +54,7 @@ import com.gacorvalan.ratti.datos.PlanillaRepositorio
 import com.gacorvalan.ratti.ui.ahorros.AhorrosTab
 import com.gacorvalan.ratti.ui.historial.HistorialScreen
 import com.gacorvalan.ratti.ui.inicio.InicioConectado
+import com.gacorvalan.ratti.ui.inicio.InicioCargandoScreen
 import com.gacorvalan.ratti.ui.inicio.CargaInicio
 import com.gacorvalan.ratti.ui.inicio.InicioViewModel
 import com.gacorvalan.ratti.ui.tarjeta.ConsumosCicloScreen
@@ -93,8 +93,8 @@ fun RattiApp() {
     val sesion = rememberSesionGoogle()
     val context = LocalContext.current
     val inicio = viewModel { InicioViewModel(PlanillaRepositorio()) }
-    LaunchedEffect(sesion.email) {
-        inicio.sincronizar(context, sesion.email)
+    LaunchedEffect(sesion.email, sesion.nombrePila) {
+        inicio.sincronizar(context, sesion.email, sesion.nombrePila)
     }
     LaunchedEffect(inicio.carga) {
         if ((inicio.carga as? CargaInicio.Error)?.requiereReingreso == true) {
@@ -110,7 +110,7 @@ fun RattiApp() {
             .background(MaterialTheme.colorScheme.background),
     ) {
         if (sesion.inicializando) {
-            CargandoSesion()
+            InicioCargandoScreen()
         } else when (selected) {
             RattiTab.Inicio -> when (destino) {
                 null -> InicioConectado(
@@ -152,25 +152,6 @@ fun RattiApp() {
                 selectedName = it.name
             },
             modifier = Modifier.align(Alignment.BottomCenter),
-        )
-    }
-}
-
-@Composable
-private fun CargandoSesion() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(RattiSpace.screenMargin),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator(color = RattiColor.Cobalt)
-        Text(
-            text = androidx.compose.ui.res.stringResource(R.string.leyendo_planilla),
-            modifier = Modifier.padding(top = RattiSpace.sectionInner),
-            style = RattiType.pocketCaption,
-            color = RattiColor.Ink,
         )
     }
 }

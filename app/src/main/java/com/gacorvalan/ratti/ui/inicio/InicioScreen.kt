@@ -1,17 +1,24 @@
 package com.gacorvalan.ratti.ui.inicio
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiTheme
@@ -26,10 +33,61 @@ fun InicioScreen(
     onSalir: (() -> Unit)? = null,
     aviso: String? = null,
 ) {
+    var estadoForzado by remember(estado) { mutableStateOf<EstadoInicio?>(null) }
+    var forzarCarga by remember(estado) { mutableStateOf(false) }
+    var mostrarConfirmacion by rememberSaveable { mutableStateOf(false) }
+
+    InicioDebugMenu(
+        estado = estado,
+        onEstadoForzado = {
+            estadoForzado = it
+            forzarCarga = false
+        },
+        onForzarCarga = {
+            forzarCarga = it
+            if (it) estadoForzado = null
+        },
+    ) { modifierDebug ->
+        if (forzarCarga) {
+            InicioCargandoScreen(modifier = modifier.then(modifierDebug))
+        } else {
+            ContenidoInicio(
+                estado = estadoForzado ?: estado,
+                modifier = modifier.then(modifierDebug),
+                onTarjeta = onTarjeta,
+                onVerTodos = onVerTodos,
+                onSalir = onSalir?.let { { mostrarConfirmacion = true } },
+                aviso = aviso,
+            )
+        }
+    }
+
+    if (mostrarConfirmacion && onSalir != null) {
+        ConfirmacionSalir(
+            onConfirmar = {
+                mostrarConfirmacion = false
+                onSalir()
+            },
+            onCancelar = { mostrarConfirmacion = false },
+        )
+    }
+}
+
+@Composable
+private fun ContenidoInicio(
+    estado: EstadoInicio,
+    modifier: Modifier,
+    onTarjeta: (TarjetaInicio) -> Unit,
+    onVerTodos: () -> Unit,
+    onSalir: (() -> Unit)?,
+    aviso: String?,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(RattiColor.Cream)
             .statusBarsPadding()
+            .padding(top = 8.dp)
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(bottom = RattiSpace.contentBottom),
@@ -43,10 +101,13 @@ fun InicioScreen(
                 color = RattiColor.DangerDark,
             )
         }
-        EditorialInicio(estado = estado, onSalir = onSalir)
+        EditorialInicio(estado = estado)
         TarjetaSaldoInicio(estado = estado)
         CarruselTarjetas(tarjetas = estado.tarjetas, onTarjeta = onTarjeta)
         ConsumosInicio(consumos = estado.consumos, onVerTodos = onVerTodos)
+        if (onSalir != null) {
+            CuentaInicio(onSalir = onSalir)
+        }
     }
 }
 
@@ -54,7 +115,7 @@ fun InicioScreen(
 @Composable
 private fun InicioScreenPreview() {
     RattiTheme {
-        InicioScreen(estado = DatosEjemplo.inicio)
+        InicioScreen(estado = DatosEjemplo.inicio, onSalir = {})
     }
 }
 

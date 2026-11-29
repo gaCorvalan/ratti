@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -51,7 +50,6 @@ import com.gacorvalan.ratti.ui.InicioSesion
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
-import com.gacorvalan.ratti.ui.theme.RattiTabMetrics
 import com.gacorvalan.ratti.ui.theme.RattiType
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
@@ -85,18 +83,25 @@ internal class InicioViewModel(
         private set
 
     private var emailCargado: String? = null
+    private var nombrePilaCargado: String? = null
     private var trabajo: Job? = null
 
-    fun sincronizar(context: Context, email: String?) {
+    fun sincronizar(context: Context, email: String?, nombrePila: String?) {
         if (email.isNullOrBlank()) {
             trabajo?.cancel()
             emailCargado = null
+            nombrePilaCargado = null
             carga = CargaInicio.SinSesion
             return
         }
-        if (emailCargado == email && carga !is CargaInicio.SinSesion) return
+        if (
+            emailCargado == email &&
+            nombrePilaCargado == nombrePila &&
+            carga !is CargaInicio.SinSesion
+        ) return
         emailCargado = email
-        leer(context, previo = null)
+        nombrePilaCargado = nombrePila
+        leer(context, previo = null, nombrePila = nombrePila)
     }
 
     fun refrescar(context: Context) {
@@ -105,13 +110,17 @@ internal class InicioViewModel(
             is CargaInicio.Cargando -> return
             is CargaInicio.Listo -> {
                 if (actual.actualizando) return
-                leer(context, previo = actual)
+                leer(context, previo = actual, nombrePila = nombrePilaCargado)
             }
-            else -> leer(context, previo = null)
+            else -> leer(context, previo = null, nombrePila = nombrePilaCargado)
         }
     }
 
-    private fun leer(context: Context, previo: CargaInicio.Listo?) {
+    private fun leer(
+        context: Context,
+        previo: CargaInicio.Listo?,
+        nombrePila: String?,
+    ) {
         carga = if (previo != null) {
             previo.copy(actualizando = true, aviso = null)
         } else {
@@ -119,7 +128,7 @@ internal class InicioViewModel(
         }
         trabajo?.cancel()
         trabajo = viewModelScope.launch {
-            val resultado = leerInicio(context, repositorio)
+            val resultado = leerInicio(context, repositorio, nombrePila)
             if (emailCargado == null) return@launch
             carga = when {
                 resultado is CargaInicio.Listo -> resultado
@@ -153,9 +162,7 @@ internal fun InicioConectado(
                 modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
             )
         }
-        CargaInicio.Cargando -> MarcoSimple {
-            Leyendo()
-        }
+        CargaInicio.Cargando -> InicioCargandoScreen()
         is CargaInicio.Error -> MarcoSimple {
             MensajeError(
                 mensaje = estado.mensaje,
@@ -240,25 +247,6 @@ private fun MarcoSimple(contenido: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Leyendo() {
-    Column(
-        modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
-        verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(RattiTabMetrics.icon),
-            color = RattiColor.Cobalt,
-            strokeWidth = RattiRadius.track,
-        )
-        Text(
-            text = stringResource(R.string.leyendo_planilla),
-            style = RattiType.pocketCaption,
-            color = RattiColor.Ink,
-        )
-    }
-}
-
-@Composable
 private fun MensajeError(
     mensaje: String,
     onReintentar: () -> Unit,
@@ -309,10 +297,14 @@ private fun MensajeError(
 private suspend fun leerInicio(
     context: Context,
     repositorio: PlanillaRepositorio,
+    nombrePila: String?,
 ): CargaInicio {
     return try {
         val finanzas = repositorio.leerModelo(pedirToken = { tokenParaLeerPlanillas(context) })
-        CargaInicio.Listo(modelo = inicioDe(finanzas), finanzas = finanzas)
+        CargaInicio.Listo(
+            modelo = inicioDe(finanzas, nombrePila),
+            finanzas = finanzas,
+        )
     } catch (e: CancellationException) {
         throw e
     } catch (e: TokenPlanillasException) {

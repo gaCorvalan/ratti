@@ -4,11 +4,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -43,87 +43,167 @@ internal fun TarjetaSaldoInicio(
     estado: EstadoInicio,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
-    ) {
-        Box(
+    val excedido = estado.excedido
+    val fondo = if (excedido) RattiColor.Danger else RattiColor.Cobalt
+    Column(modifier = modifier.fillMaxWidth()) {
+        Column(
             modifier = Modifier
                 .padding(horizontal = RattiSpace.screenMargin)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(RattiRadius.hero))
-                .background(RattiColor.Cobalt),
+                .clip(RoundedCornerShape(RattiRadius.balance))
+                .background(fondo)
+                .padding(RattiSpace.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_orbe_turquesa),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(116.dp)
-                    .offset(x = 246.dp, y = (-58).dp),
-            )
-            Box(
-                modifier = Modifier
-                    .offset(x = 230.dp, y = 36.dp)
-                    .size(40.dp),
-                contentAlignment = Alignment.Center,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_destello_lima),
-                    contentDescription = null,
-                    modifier = Modifier.size(width = 38.0423.dp, height = 40.dp),
+                Text(
+                    text = stringResource(
+                        if (excedido) R.string.inicio_te_pasaste_del_tope
+                        else R.string.inicio_te_quedan,
+                    ),
+                    style = RattiType.balanceLabel.copy(letterSpacing = 0.72.sp),
+                    color = RattiColor.White,
                 )
+                EstadoSaldo(estado)
             }
-            Column(
-                modifier = Modifier.padding(RattiSpace.cardPadding),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            MontoQueEntra(
+                texto = montoPrincipalSaldo(estado),
+                estilo = RattiType.balanceAmount,
+                color = RattiColor.White,
+                maximo = 42.sp,
+                minimo = 24.sp,
+            )
+            if (excedido) {
+                Text(
+                    text = stringResource(R.string.inicio_sin_margen_hasta, estado.cierre),
+                    style = RattiType.balanceDetail,
+                    color = RattiColor.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = pesos(estado.porDia),
+                        style = RattiType.balancePerDay,
+                        color = RattiColor.Lime,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        text = stringResource(R.string.inicio_por_dia_hasta, estado.cierre),
+                        style = RattiType.balanceDetail,
+                        color = RattiColor.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            BarraSaldo(estado)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val banda = estado.bandaSaldo
-                val suave = banda.suave
                 Text(
-                    text = stringResource(banda.pastilla),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(RattiRadius.full))
-                        .background(banda.fondo)
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                    style = RattiType.pill,
-                    color = banda.tinta,
-                )
-                MontoQueEntra(
-                    texto = pesos(estado.queda),
-                    estilo = RattiType.amountHero,
+                    text = textoPieGasto(estado),
+                    modifier = Modifier.weight(1f),
+                    style = RattiType.balanceFooter,
                     color = RattiColor.White,
-                    maximo = 34.sp,
-                    minimo = 20.sp,
-                )
-                Box(
-                    modifier = Modifier
-                        .width(196.dp)
-                        .height(4.dp)
-                        .background(suave),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = captionSaldo(estado),
-                    style = RattiType.heroSubtitle,
+                    text = stringResource(
+                        if (excedido) R.string.inicio_porcentaje_tope
+                        else R.string.inicio_queda_porcentaje,
+                        valorPiePorcentaje(estado),
+                    ),
+                    style = RattiType.balanceFooterStrong,
                     color = RattiColor.White,
+                    maxLines = 1,
+                    softWrap = false,
                 )
-                SemaforoInicio(estado)
             }
         }
+    }
+}
+
+@Composable
+private fun EstadoSaldo(estado: EstadoInicio) {
+    val (icono, texto) = when {
+        estado.excedido -> R.drawable.ic_saldo_pasado to R.string.inicio_pasado
+        estado.bandaSaldo == BandaSaldo.Rojo -> R.drawable.ic_saldo_rojo to R.string.inicio_saldo_bajo
+        estado.bandaSaldo == BandaSaldo.Naranja -> R.drawable.ic_saldo_naranja to R.string.inicio_atencion
+        else -> R.drawable.ic_saldo_verde to R.string.inicio_vas_bien
+    }
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(RattiRadius.full))
+            .background(RattiColor.Cream)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(icono),
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = stringResource(texto),
+            style = RattiType.pill.copy(letterSpacing = 0.44.sp),
+            color = RattiColor.Ink,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+@Composable
+private fun BarraSaldo(estado: EstadoInicio) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(16.dp),
+    ) {
         Box(
             modifier = Modifier
+                .align(Alignment.CenterStart)
                 .fillMaxWidth()
-                .heightIn(min = 28.dp)
-                .background(RattiColor.Lime),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = textoCinta(estado),
-                modifier = Modifier.fillMaxWidth(),
-                style = RattiType.overline,
-                color = RattiColor.Ink,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
+                .padding(vertical = 3.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(RattiRadius.full))
+                .background(RattiColor.White28),
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxWidth(if (estado.excedido) 1f else estado.fraccionRestante)
+                .padding(vertical = 3.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(RattiRadius.full))
+                .background(RattiColor.White),
+        )
+        if (!estado.excedido) {
+            listOf(0.15f, 0.25f).forEach { marca ->
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .offset(x = maxWidth * marca)
+                        .width(2.dp)
+                        .fillMaxHeight()
+                        .background(RattiColor.Lime),
+                )
+            }
         }
     }
 }
@@ -155,63 +235,3 @@ internal fun MontoQueEntra(
         },
     )
 }
-
-@Composable
-private fun SemaforoInicio(estado: EstadoInicio) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(RattiRadius.full))
-                .background(RattiColor.Black28),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(estado.fraccionRestante)
-                    .clip(RoundedCornerShape(RattiRadius.full))
-                    .background(estado.bandaSaldo.suave),
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = textoUsaste(estado),
-                style = RattiType.heroSubtitle,
-                color = RattiColor.White,
-            )
-            Text(
-                text = textoEstadoSaldo(estado),
-                style = RattiType.saldoEstado,
-                color = RattiColor.White,
-            )
-        }
-    }
-}
-
-private val BandaSaldo.pastilla: Int
-    get() = when (this) {
-        BandaSaldo.Verde -> R.string.te_quedan_disponible
-        BandaSaldo.Naranja -> R.string.te_quedan_atencion
-        BandaSaldo.Rojo -> R.string.te_quedan_bajo
-    }
-
-private val BandaSaldo.fondo: Color
-    get() = when (this) {
-        BandaSaldo.Verde -> RattiColor.SaldoVerde
-        BandaSaldo.Naranja -> RattiColor.SaldoAmbar
-        BandaSaldo.Rojo -> RattiColor.SaldoRojo
-    }
-
-private val BandaSaldo.tinta: Color
-    get() = if (this == BandaSaldo.Rojo) RattiColor.White else RattiColor.Ink
-
-private val BandaSaldo.suave: Color
-    get() = when (this) {
-        BandaSaldo.Verde -> RattiColor.SaldoVerdeSuave
-        BandaSaldo.Naranja -> RattiColor.SaldoAmbarSuave
-        BandaSaldo.Rojo -> RattiColor.SaldoRojoSuave
-    }

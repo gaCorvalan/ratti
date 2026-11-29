@@ -1,0 +1,9 @@
+<resources>
+    <string name="debug_inicio_titulo">Probar estados del Inicio</string>
+    <string name="debug_inicio_real">Usar datos reales</string>
+    <string name="debug_inicio_verde">Estado verde</string>
+    <string name="debug_inicio_naranja">Estado naranja</string>
+    <string name="debug_inicio_rojo">Estado rojo</string>
+    <string name="debug_inicio_pasado">Pasado del tope</string>
+    <string name="debug_inicio_cargando">Cargando</string>
+</resources>

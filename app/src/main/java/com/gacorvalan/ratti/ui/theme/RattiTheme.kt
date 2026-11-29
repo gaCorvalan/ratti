@@ -30,14 +30,6 @@ object RattiColor {
     val White = Color(0xFFFFFFFF)
     val Danger = Color(0xFFE0243A)
 
-    /** Pastilla, subrayado y barra de la tarjeta de saldo (`94:551`–`94:553`). */
-    val SaldoVerde = Color(0xFF12B886)
-    val SaldoVerdeSuave = Color(0xFFE6F9F3)
-    val SaldoAmbar = Color(0xFFC8870A)
-    val SaldoAmbarSuave = Color(0xFFFFF8E6)
-    val SaldoRojo = Color(0xFFD92D20)
-    val SaldoRojoSuave = Color(0xFFFDECEC)
-
     /** Track del semáforo de saldo. Negro al 28%. */
     val Black28 = Color(0x47000000)
 
@@ -49,6 +41,9 @@ object RattiColor {
 
     /** Captions secundarios. `#101013` al 72%. */
     val Ink72 = Color(0xB8101013)
+
+    /** Nota de cuenta en Inicio. `#101013` al 60%. */
+    val Ink60 = Color(0x99101013)
 
     /** Banco en la tile de tarjeta. */
     val Ink70 = Color(0xB3101013)
@@ -94,8 +89,10 @@ object RattiSpace {
 
 /** Radios medidos en las pantallas. El de la tab bar es una píldora (100). */
 object RattiRadius {
+    val skeleton = 8.dp
     val savingsCard = 24.dp
     val hero = 22.dp
+    val balance = 20.dp
     val avatar = 20.dp
     val tile = 18.dp
     val row = 15.dp
@@ -167,6 +164,8 @@ object RattiType {
     val heroAmount = archivo(28f, 30f)
     val cardAmount = archivo(26f, 30f)
     val greeting = archivo(26f, 28f)
+    val balanceAmount = archivo(42f, 48f)
+    val balancePerDay = archivo(22f, 26f)
     val bankName = archivo(22f, 28f)
     val dueDate = archivo(22f, 26f)
     val sectionTitle = archivo(22f, 24f)
@@ -189,8 +188,16 @@ object RattiType {
     val statusTime = dm(FontWeight.Medium, 13f, 16f)
     val heroSubtitle = dm(FontWeight.Medium, 12f, 16f)
 
-    /** Estado del semáforo de saldo. DM Sans Bold 12/16. */
-    val saldoEstado = dm(FontWeight.Bold, 12f, 16f)
+    val balanceLabel = dm(FontWeight.Bold, 12f, 16f)
+    val balanceDetail = dm(FontWeight.Medium, 14f, 20f)
+    val balanceFooter = dm(FontWeight.Medium, 12f, 16f)
+    val balanceFooterStrong = dm(FontWeight.Bold, 12f, 16f)
+    val accountLabel = dm(FontWeight.Bold, 12f, 14f)
+    val verTodos = dm(FontWeight.Bold, 12f, 14f)
+    val accountNote = dm(FontWeight.Medium, 12f, 17f)
+    val sheetTitle = archivo(24f, 28f)
+    val sheetBody = dm(FontWeight.Medium, 15f, 21f)
+    val sheetButton = dm(FontWeight.Bold, 15f, 20f)
     val lotNote = dm(FontWeight.Medium, 11f, 16f)
     val meta = dm(FontWeight.Medium, 11f, 14f)
     val heroLabel = dm(FontWeight.Medium, 11f, 13f)

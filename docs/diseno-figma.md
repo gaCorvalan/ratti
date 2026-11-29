@@ -1,7 +1,7 @@
 # Ratti — especificación de diseño (Figma UX v1)
 
 Fuente: archivo [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9/Ratti-%E2%80%94-UX-v1) (`fileKey` `ioUTuMmVUtinp0KFdqDQh9`), página **Screens** (`0:1`).  
-Lectura de solo consulta el 18 de noviembre de 2026. No se modificó el archivo. Ante una diferencia entre esta spec y el archivo, manda Figma.
+Lectura de solo consulta: Foundations y pantallas existentes el 18/11/2026; Inicio v2 y Tu cuenta el 24/11/2026. No se modificó el archivo. Ante una diferencia entre esta spec y el archivo, manda Figma.
 
 **Cómo leer esta spec.** Los tokens que hay que implementar son los de la lámina **Foundations** (`37:801`) y los valores *realmente aplicados* en las pantallas. En el archivo también hay colecciones de variables (violeta/menta/gris) y estilos de texto en Inter: **no están ligados a ningún nodo de las pantallas** y no deben usarse.
 
@@ -61,9 +61,9 @@ La lámina Foundations indica, y las pantallas cumplen:
 - **DM Sans Bold** — filas, pastillas y etiquetas fuertes
 - **DM Sans Medium** — meta, captions y hora
 - **DM Sans ExtraBold** — cintas y overlines
-- **Noto Sans JP Bold 8/10** — microtexto decorativo “今月の残高” en Inicio (ejemplo, no es copy de producto)
+- **Noto Sans JP Bold 8/10** — microtexto decorativo “今月の残高” del Inicio anterior (ejemplo; se quitó en Inicio v2)
 
-El letter-spacing de todo el texto aplicado es **0**. No hay estilos de efecto. Hay 10 **text styles** locales llamados `Ratti/Display`, `Ratti/Title`, etc., todos en **Inter**, y **ningún texto de las pantallas los usa**.
+El letter-spacing es **0** salvo donde se indica. Inicio v2 aplica tracking explícito en la píldora del ciclo (0,44), etiquetas del saldo (0,72), estado (0,44), “VER TODOS” (0,48) y botón de cuenta (0,48). No hay estilos de efecto. Hay 10 **text styles** locales llamados `Ratti/Display`, `Ratti/Title`, etc., todos en **Inter**, y **ningún texto de las pantallas los usa**.
 
 Recetas realmente usadas (familia / peso / tamaño / interlineado):
 
@@ -71,14 +71,15 @@ Recetas realmente usadas (familia / peso / tamaño / interlineado):
 
 | Tamaño / interlínea | Uso |
 |---|---|
-| 34 / 36 | Saldo principal de Inicio |
+| 42 / 48 | Saldo principal de Inicio v2 |
 | 28 / 32 | Títulos HISTORIAL y AHORROS; total a pagar; montos de bolsillos |
-| 28 / 30 | Marca “RATTI”; monto gastado en el héroe de noviembre |
+| 28 / 30 | Saludo de Inicio v2; monto gastado en el héroe de noviembre |
 | 26 / 30 | Monto de CardTile |
-| 26 / 28 | Saludo “HOLA, GABRIEL.” |
+| 26 / 28 | Saludo de Inicio anterior |
 | 22 / 28 | Nombre del banco en detalle Colchón |
 | 22 / 26 | Fecha de vencimiento en el héroe Visa |
-| 22 / 24 | Títulos de sección (“TUS TARJETAS”, “ÚLTIMOS CONSUMOS”) |
+| 22 / 24 | Títulos de sección en otras pantallas |
+| 18 / 22 | Títulos de sección en Inicio v2 (“TUS TARJETAS”, “ÚLTIMOS CONSUMOS”, “TU CUENTA”) |
 | 20 / 24 | Título de NavHeader |
 | 18 / 22 | “GASTO VS TOPE” |
 | 16 / 18 | Marca de la tile (Visa/Amex) y letra del avatar |
@@ -138,6 +139,7 @@ Radios realmente usados:
 |---|---|
 | 24 | Cards grandes de Ahorros (héroe y bolsillos) |
 | 22 | Tarjeta de saldo, héroe Visa, héroe de noviembre, ChartCard; círculo de tab activa (44×44) |
+| 20 | Tarjeta de saldo v2 |
 | 20 | Avatar de Inicio (círculo 40×40) |
 | 18 | CardTile, SegmentedControl, CatsCard |
 | 15 | TxRow, CuotaRow, MonthRow, fila de movimiento, GoalRow |
@@ -260,44 +262,26 @@ Ancho 342, radio 24, padding 16, gap 8, fondo White. Overline ExtraBold 11/14; m
 
 ## 6. Pantallas
 
-### 6.1 Inicio — `26:315` — `figma/inicio.png`
+### 6.1 Inicio v2 — `170:512` — aprobado el 24/11/2026
 
 Frame 390×844, vertical, clip, fondo Cream.
 
-1. StatusBar `26:316` 390×44 (ver chrome).
-2. Content `26:320` 390×766 en y=44. Vertical, **gap 16**, padding inferior 88, fondo Cream.
-   1. **Header** `46:303` 390×42, vertical.
-      - Cabecera `26:321` 390×40, horizontal, padding 0/24, center.
-        - Marca: “RATTI” Archivo Black 28/30, Ink, + punto rosa 10×10 (`#FF6FBA`), gap 4.
-        - Avatar 40×40, Lime, radio 20. Letra “R” *(ejemplo)* Archivo Black 16/18, Ink.
-      - Regla: wrap 390×2, padding 0/24; trazo 342×2, Ink.
-   2. **Editorial** `26:329` 390×60, horizontal, gap 8, padding 0/24.
-      - Pastilla negra 148×22, padding 5/10, radio 13. Texto White, DM Sans Bold 10/12: “NOVIEMBRE · CIERRA 26/11” *(ejemplo)*.
-      - Saludo Archivo Black 26/28, Ink: “HOLA, GABRIEL.” *(ejemplo)*. Gap 8 entre pastilla y saludo.
-      - Motivo a la derecha: sol 48×48 (estrella Pink + centro Tangerine 15×15) y microtexto Noto Sans JP Bold 8/10, “今月の残高” *(ejemplo decorativo)*.
-   3. **Saldo** `46:304` 390×227, vertical, gap 8. Relectura el 18 de noviembre de 2026. La tarjeta es la instancia `96:500` del componente `Moni / Tarjeta de saldo` (`96:499`). En Inicio está en **Naranja**.
-      - Tarjeta 342×191, margen 24, padding 16, gap 4, **Cobalt**, radio 22, clip.
-        - Orbe Teal 116×116 en (246, −58). Destello Lime 40×40 en (230, 36). Ya no hay orbe rosa.
-        - Pastilla: padding 5/10, radio píldora (999). DM Sans Bold 11/13. El texto y el color dependen del saldo restante, no de lo gastado:
-          - Verde (`94:551`), 25 % ≤ restante < 45 %: fondo `#12B886`, texto Ink, “TE QUEDAN · DISPONIBLE”.
-          - Naranja (`94:552`), 15 % ≤ restante < 25 %: fondo `#C8870A`, texto Ink, “TE QUEDAN · ATENCIÓN”.
-          - Rojo (`94:553`), restante < 15 %: fondo `#D92D20`, texto White, “TE QUEDAN · SALDO BAJO”.
-          - Desde el 45 % el componente no tiene otra variante: se usa Verde y el estado queda en “QUEDA x%”, sin “MENOS DEL 45%”.
-        - Monto Archivo Black 34/36, White. En Naranja el ejemplo es `$279.251`.
-        - Subrayado 196×4. El color es el suave de la banda, no el de la pastilla: Verde `#E6F9F3`, Naranja `#FFF8E6`, Rojo `#FDECEC`.
-        - Caption White (no al 85 %), DM Sans Medium 12/16, dos líneas: “Te quedan $279.251 · ~$17.450 / por día hasta el 26/11” *(ejemplo de Naranja)*.
-        - Semáforo: track 310×8, negro al 28 % (`rgba(0,0,0,0.28)`), radio píldora. El fill es el **saldo restante**, en el suave de la banda. En Naranja mide **66,6** px (≈21,5 % de 310). “Usaste $1.020.749 de $1.300.000” Medium 12/16 White. Estado Bold 12/16 White: “QUEDA 21,5% · MENOS DEL 25%” en Naranja, “QUEDA 35% · MENOS DEL 45%” en Verde, “QUEDA 10% · MENOS DEL 15%” en Rojo. *(ejemplos)*
-      - **Cinta** `26:354` 390×28, fondo Lime, texto centrado ExtraBold 11/14, Ink. Releída igual: “●   $17.450 POR DÍA HASTA EL 26/11   ✦   QUEDA 21,5%” *(ejemplo)*. No usa la coletilla de la tarjeta.
-   4. **Tarjetas** `26:356` 390×126, vertical, gap 8, padding izquierdo 24.
-      - Título “TUS TARJETAS” Archivo Black 22/24, Ink.
-      - Carrusel 366×94 (se sale 24 px a la derecha para recortar la segunda tile), horizontal, gap 12.
-        - VisaTile 252×94, Pink *(ejemplo: Visa, Santander, $487.320, VENCE EL 12/11)*.
-        - AmexTile 252×94, Tangerine, empieza en x=264 (se ve recortada). Banco vacío en el archivo. *(ejemplo: Amex, $214.650, VENCE EL 12/11)*.
-   5. **Actividad** `26:373` 390×261, vertical, gap 8, padding 0/24.
-      - Cabezal space-between: “ÚLTIMOS CONSUMOS” Archivo Black 22/24; “VER TODOS” ExtraBold 11/12, Cobalt, en un wrap 70×20 con padding 4.
-      - Tres TxRow 342×71, gap 8 entre ellas (el gap del padre es 8; 71+8=79). *(ejemplos: Jumbo/SUPER/$48.320 badge Teal; Rappi/COMIDA FUERA/$12.450 Pink; YPF/TRANSPORTE/$32.100 Tangerine)*. En esta pantalla la categoría va sin fecha.
-3. HomeIndicator `26:410`.
-4. TabBar `55:358`, variante Inicio activa, en (104, 723).
+1. StatusBar del sistema (el frame mide 44 px; en Android se respeta el inset del sistema).
+2. Content `170:513`, en y=44, vertical, **gap 16**, padding superior 8 e inferior 88.
+   1. **Saludo y ciclo** `187:657`, vertical, padding horizontal 24, gap 8. Saludo Archivo Black 28/30, “HOLA, {NOMBRE}.” en mayúsculas; el nombre es el nombre de pila de Google. Si no hay nombre, “HOLA.”. Debajo, píldora Ink con texto Cream DM Sans Bold 11/13: “NOVIEMBRE · CIERRA EL 26/11” *(ejemplo)*. No hay cabecera RATTI, punto, avatar, regla, sol ni sello japonés.
+   2. **Saldo** `170:518`, usa el componente `Moni / Tarjeta de saldo v2` (`169:512`), ancho 342, margen 24, padding 16, gap 8, radio 20. Cobalt en los tres estados dentro del tope; Danger `#E0243A` cuando se pasó.
+      - Encabezado “TE QUEDAN” o “TE PASASTE DEL TOPE”. Píldora Cream con ícono y palabra: Verde “VAS BIEN”, Naranja “ATENCIÓN”, Rojo “SALDO BAJO”, pasado “PASADO”. No depende solo del color.
+      - Saldo principal Archivo Black 42/48, White. Es el neto disponible en estados normales; si se pasó, es el gasto menos el tope, sin signo negativo.
+      - En estados normales, el “por día” es Archivo Black 22/26 en Lime y “por día hasta el dd/mm” DM Sans Medium 14/20 en White. Pasado: “Ya no queda margen hasta el dd/mm”.
+      - Barra de 16 px de alto, riel de 10 px White al 28 %, fill White según lo que queda; marcas Lime de 2×16 px en 15 % y 25 %. Pasado: llena, sin marcas.
+      - Pie DM Sans 12/16: “Usaste $X de $tope” y “QUEDA N %”; pasado: “Gastaste $X de $tope” y “N % DEL TOPE”. Montos y porcentajes salen de los datos reales de la planilla.
+   3. **Tarjetas** `170:539`: título “TUS TARJETAS” Archivo Black 18/22; carrusel de tiles 252×94, gap 8, padding izquierdo 24. Visa Pink y Amex Tangerine; tocar una abre su detalle.
+   4. **Últimos consumos** `170:558`: título Archivo Black 18/22. “VER TODOS” DM Sans Bold 12/14, chevron Cobalt 16×16 y área de toque de 48 px de alto. Tres TxRow 342×71, gap 8; tocar “VER TODOS” abre el listado actual.
+   5. **Tu cuenta** `180:914`, al final del scroll: título Archivo Black 18/22; botón blanco “SALIR DE RATTI”, ícono 18×18 y área de toque de 48 px. Debajo: “Ratti solo lee la planilla de Finni. No puede cambiar nada.” DM Sans Medium 12, Ink al 60 %. No se muestra el mail.
+3. Cargando `170:714`: solo durante la primera carga sin datos. Mantiene los títulos de sección y muestra bloques skeleton donde van saludo, ciclo, saldo, tarjetas y consumos. Al refrescar con datos, se mantienen en pantalla y aparece la barra de 3 px de arriba.
+4. TabBar con Inicio activo, superpuesta al contenido; mantiene las medidas comunes.
+
+Confirmar salida: hoja desde abajo `180:1004`, con “¿CERRAR SESIÓN?”, explicación de que habrá que volver a entrar con Google y que la planilla no cambia, botones “Cerrar sesión” y “Quedarme”. El diseño posterior a salir está en `180:1104`.
 
 ### 6.2 Detalle Visa — Consumos — `37:298` — `figma/detalle-visa-consumos.png`
 
@@ -440,7 +424,12 @@ TabBar: Ahorros activo.
 
 | Pantalla o componente | Node id | Tamaño |
 |---|---|---|
-| Inicio | `26:315` | 390×844 |
+| Inicio v2 | `170:512` | 390×844 |
+| Inicio — pasado del tope | `170:613` | 390×844 |
+| Inicio — cargando | `170:714` | 390×844 |
+| Inicio — tu cuenta | `180:914` | sección |
+| Cerrar sesión — confirmación | `180:1004` | hoja |
+| Moni / Tarjeta de saldo v2 | `169:512` | cuatro estados |
 | Detalle Visa — Consumos | `37:298` | 390×844 |
 | Detalle Visa — Cuotas | `37:412` | 390×844 |
 | Historial | `37:508` | 390×844 |
@@ -468,13 +457,13 @@ TabBar: Ahorros activo.
 
 ## 8. Límites de esta lectura
 
-Relectura de solo consulta el 18 de noviembre de 2026. No se modificó el archivo.
+Relecturas de solo consulta el 18 y el 24 de noviembre de 2026. No se modificó el archivo.
 
 - `get_metadata` y `get_screenshot` de Foundations (`37:801`): cada swatch se llama con su hex (`#f8f4eb`, `#101013`, `#2c3cfa`, `#ff6fba`, `#dfff42`, `#ff9c50`, `#72e6ec`, `#ffffff`, `#e0243a`).
 - `get_variable_defs` en Foundations (`37:801`) y en TabBar (`36:298`) devolvió `{}`. No hay variables ligadas a esos nodos.
 - `get_design_context` del bloque de tipo (`37:842`): Archivo Black Regular 22/26, DM Sans Bold 17/22, DM Sans Medium 13/18 (`opsz` 14), DM Sans ExtraBold 11/14 (`opsz` 14). Es una muestra de las familias. La escala completa de la sección 2 sale de las pantallas.
 - `get_design_context` de TabBar (`36:298` y la variante `36:299`): píldora blanca, trazo `#101013` de 1,5, padding 12 horizontal y 10 vertical, gap 12, radio 100, ítem activo 44×44 en `#dfff42`, iconos 22×22. El código generado traduce la sombra a `drop-shadow: 0 6px 9px rgba(16,16,19,0.14)`: el color es `#101013` al 14% (`#10101324`) y el blur de CSS queda en la mitad del blur de Figma. El efecto del archivo es blur **18**, offset **(0, 6)**, spread **0**.
 - Los SVG de casa, billetera y barras se exportaron de ese nodo. Trazo 1.83333, caps y joins redondos, color `#101013`. No se extrajeron el chevron atrás ni el de los bolsillos.
-- Las medidas de las pantallas (sección 6) vienen de la lectura anterior. Esta pasada volvió a exportar las capturas 1× a `docs/figma/`.
+- Las medidas de las pantallas existentes (sección 6) vienen de la lectura del 18/11; Inicio v2 y sus estados se leyeron directamente el 24/11.
 - En Ahorros y sus detalles, el home indicator no reportó opacidad 30% (en el resto sí).
 - En la tile Amex de Inicio el campo Banco está vacío.
