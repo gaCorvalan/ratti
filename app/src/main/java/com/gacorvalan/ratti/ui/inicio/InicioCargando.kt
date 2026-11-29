@@ -34,6 +34,7 @@ import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiType
+import com.gacorvalan.ratti.ui.sobra.EsqueletoSobraSueldo
 
 @Composable
 internal fun InicioCargandoScreen(
@@ -85,6 +86,10 @@ internal fun InicioCargandoScreen(
                 )
             }
         }
+
+        EsqueletoSobraSueldo(
+            modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
+        )
 
         Column(modifier = Modifier.fillMaxWidth()) {
             TituloSkeleton(R.string.tus_tarjetas)

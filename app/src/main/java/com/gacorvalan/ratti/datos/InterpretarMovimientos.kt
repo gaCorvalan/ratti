@@ -63,6 +63,22 @@ internal fun ultimosMovimientos(movimientos: Grilla): List<Movimiento> {
         .map { it.aMovimiento() }
 }
 
+/** Gastos no hechos con tarjeta desde el comienzo del ciclo hasta [fin], inclusive. */
+internal fun gastosNoTarjeta(
+    movimientos: Grilla,
+    inicio: LocalDate,
+    fin: LocalDate,
+): Double {
+    if (fin.isBefore(inicio)) return 0.0
+    return leerMovimientos(movimientos)
+        .asSequence()
+        .filter { it.esGastoNoTarjeta }
+        .filter { it.fecha != null && it.fecha >= inicio && it.fecha <= fin }
+        .filter { esMedioNoTarjeta(it.medio) }
+        .map { it.monto.coerceAtLeast(0.0) }
+        .sum()
+}
+
 private data class FilaMovimiento(
     val fecha: LocalDate?,
     val comercio: String,
@@ -196,3 +212,31 @@ private fun esEjemplo(notas: String): Boolean = normalizar(notas) == "ejemplo"
 
 private fun esMovimientoDeAhorro(categoria: String): Boolean =
     normalizar(categoria) == "movimiento de ahorro"
+
+private fun esMedioNoTarjeta(medio: String): Boolean {
+    val normal = normalizar(medio)
+    return normal == "efectivo" ||
+        normal == "debito" ||
+        normal == "transferencia" ||
+        normal.startsWith("transferencia ")
+}
+
+private val FilaMovimiento.esGastoNoTarjeta: Boolean
+    get() {
+        if (!sirveParaGasto) return false
+        val categoriaNormal = normalizar(categoria)
+        val textos = normalizar("$comercio $categoria $notas")
+        val palabras = textos.split(Regex("[^a-z0-9]+")).toSet()
+        if (
+            "ingreso" in categoriaNormal ||
+            "sueldo" in categoriaNormal ||
+            "aporte" in categoriaNormal ||
+            "reintegro" in categoriaNormal ||
+            "devolucion" in categoriaNormal ||
+            "reembolso" in categoriaNormal ||
+            "alquiler" in categoriaNormal ||
+            "vivienda" in categoriaNormal ||
+            "arq" in palabras
+        ) return false
+        return true
+    }

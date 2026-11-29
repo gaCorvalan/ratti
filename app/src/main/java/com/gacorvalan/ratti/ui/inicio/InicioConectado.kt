@@ -51,9 +51,11 @@ import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiType
+import com.gacorvalan.ratti.ui.sobra.sobraSueldoDe
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 internal sealed interface CargaInicio {
     data object SinSesion : CargaInicio
@@ -151,6 +153,7 @@ internal fun InicioConectado(
     onSalir: () -> Unit,
     onTarjeta: (TarjetaInicio) -> Unit,
     onVerTodos: () -> Unit,
+    onSobraSueldo: () -> Unit,
 ) {
     val context = LocalContext.current
     when (val estado = inicio.carga) {
@@ -184,6 +187,7 @@ internal fun InicioConectado(
             onSalir = onSalir,
             onTarjeta = onTarjeta,
             onVerTodos = onVerTodos,
+            onSobraSueldo = onSobraSueldo,
         )
     }
 }
@@ -195,6 +199,7 @@ private fun InicioListo(
     onSalir: () -> Unit,
     onTarjeta: (TarjetaInicio) -> Unit,
     onVerTodos: () -> Unit,
+    onSobraSueldo: () -> Unit,
 ) {
     val pull = rememberPullToRefreshState()
     PullToRefreshBox(
@@ -210,6 +215,8 @@ private fun InicioListo(
             onSalir = onSalir,
             onTarjeta = onTarjeta,
             onVerTodos = onVerTodos,
+            onSobraSueldo = onSobraSueldo,
+            sobraSueldo = sobraSueldoDe(estado.finanzas, LocalDate.now()),
         )
     }
 }

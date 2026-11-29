@@ -418,6 +418,15 @@ NavHeader “Dólares”. Content **gap 8**, padding `8, 24, 88, 24`.
 
 TabBar: Ahorros activo.
 
+### 6.10 Sobra del sueldo — Inicio `309:774`, detalle `310:741`
+
+Diseño aprobado el 29/11/2026. La tarjeta «Ratti / Tarjeta Sobra del sueldo» es el componente `309:658`; sus seis variantes se documentan en `311:817`. Va debajo de la tarjeta azul del Inicio, sin agrandarla. Se toca para abrir el detalle.
+
+- Tarjeta: fondo Ink, radio 20, padding 16, gap 8; etiqueta DM Sans Bold 11, monto Archivo Black 40, descripción DM Sans 13. La barra muestra Visa (Pink), Amex (Tangerine), vivienda (Teal) y sobrante (Lime), con leyenda y pie navegable.
+- Variantes: normal, cambio de ciclo, día de cobro, en rojo, sin sueldo y cargando. El estado sin sueldo muestra «Falta tu sueldo»; si falta otro dato necesario, no se muestra un monto calculado.
+- Detalle `310:741`: NavHeader «Sobra del sueldo»; resumen; cuenta del sueldo siguiente con consumos del ciclo actual; cuenta del sueldo anterior con resumen cerrado, vivienda, efectivo/débito/transferencias y reintegros. Márgenes 24, separación de secciones 16, filas blancas y tab bar flotante.
+- Los importes y textos con fechas de Figma son ejemplos. Se leen de la planilla; no se estiman impuestos sobre consumos en dólares ni se incluyen ingresos de ARQ.
+
 ---
 
 ## 7. Inventario de frames
@@ -425,6 +434,10 @@ TabBar: Ahorros activo.
 | Pantalla o componente | Node id | Tamaño |
 |---|---|---|
 | Inicio v2 | `170:512` | 390×844 |
+| Inicio con Sobra del sueldo | `309:774` | composición |
+| Sobra del sueldo · Detalle | `310:741` | 390×844 |
+| Ratti / Tarjeta Sobra del sueldo | `309:658` | seis estados |
+| Estados de Sobra del sueldo | `311:817` | lámina |
 | Inicio — pasado del tope | `170:613` | 390×844 |
 | Inicio — cargando | `170:714` | 390×844 |
 | Inicio — tu cuenta | `180:914` | sección |
