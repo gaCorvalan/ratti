@@ -35,37 +35,33 @@ internal fun porcentaje(valor: Double): String {
     return if (texto.endsWith(",0")) texto.dropLast(2) else texto
 }
 
-internal fun captionSaldo(estado: EstadoInicio): String {
-    val cabeza = "Te quedan ${pesos(estado.queda)}"
-    if (estado.porDia == 0L) return cabeza
-    val porDia = pesos(estado.porDia)
-    return "$cabeza · ~$porDia\npor día hasta el ${estado.cierre}"
+internal fun saludoInicio(nombrePila: String?): String {
+    val nombre = nombrePila?.trim()?.takeIf(String::isNotEmpty)
+        ?: return "HOLA."
+    return "HOLA, ${nombre.uppercase(Locale.forLanguageTag("es-AR"))}."
 }
 
-/** "QUEDA 21,5% · MENOS DEL 25%". Desde el 45 % no agrega la coletilla. */
-internal fun textoEstadoSaldo(estado: EstadoInicio): String {
-    val numero = porcentaje(estado.porcentajeRestante)
-    val conSigno = if (estado.porcentajeRestante < 0.0) "−$numero" else numero
-    val queda = "QUEDA $conSigno%"
-    val umbral = when (estado.bandaSaldo) {
-        BandaSaldo.Verde -> if (estado.porcentajeRestante >= 45.0) null else "45%"
-        BandaSaldo.Naranja -> "25%"
-        BandaSaldo.Rojo -> "15%"
+internal fun montoPrincipalSaldo(estado: EstadoInicio): String =
+    pesos(if (estado.excedido) estado.gastadoSobreTope else estado.queda)
+
+internal fun textoPieGasto(estado: EstadoInicio): String {
+    val verbo = if (estado.excedido) "Gastaste" else "Usaste"
+    return "$verbo ${pesos(estado.usado)} de ${pesos(estado.tope)}"
+}
+
+internal fun textoPiePorcentaje(estado: EstadoInicio): String {
+    val porcentaje = valorPiePorcentaje(estado)
+    return if (estado.excedido) "$porcentaje% DEL TOPE" else "QUEDA $porcentaje%"
+}
+
+internal fun valorPiePorcentaje(estado: EstadoInicio): String {
+    if (!estado.excedido) {
+        val porcentaje = porcentaje(estado.porcentajeRestante)
+        return if (estado.porcentajeRestante < 0.0) "−$porcentaje" else porcentaje
     }
-    return if (umbral == null) queda else "$queda · MENOS DEL $umbral"
+    if (estado.tope <= 0L) return "0"
+    val porcentajeGastado = (estado.usado.toDouble() / estado.tope * 100.0).let {
+        kotlin.math.round(it)
+    }
+    return porcentaje(porcentajeGastado)
 }
-
-internal fun marcaSemaforo(estado: EstadoInicio): String {
-    val pct = porcentaje(estado.porcentajeMarca)
-    return if (estado.excedido) "TE PASASTE $pct%" else "QUEDA $pct%"
-}
-
-internal fun textoCinta(estado: EstadoInicio): String {
-    val marca = marcaSemaforo(estado)
-    if (estado.porDia == 0L) return "●   $marca"
-    val porDia = pesos(estado.porDia)
-    return "●   $porDia POR DÍA HASTA EL ${estado.cierre}   ✦   $marca"
-}
-
-internal fun textoUsaste(estado: EstadoInicio): String =
-    "Usaste ${pesos(estado.usado)} de ${pesos(estado.tope)}"

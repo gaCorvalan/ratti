@@ -56,6 +56,5 @@ object DatosEjemplo {
                 color = ColorConsumo.Naranja,
             ),
         ),
-        ejemplo = true,
     )
 }

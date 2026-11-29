@@ -54,9 +54,11 @@ internal const val PLANILLAS_SOLO_LECTURA =
 
 private val Context.sesionGoogleDataStore by preferencesDataStore(name = "sesion_google")
 private val EMAIL_SESION = stringPreferencesKey("email")
+private val NOMBRE_PILA_SESION = stringPreferencesKey("nombre_pila")
 
 internal data class SesionGoogle(
     val email: String?,
+    val nombrePila: String?,
     val error: String?,
     val ocupado: Boolean,
     val inicializando: Boolean,
@@ -71,18 +73,17 @@ internal fun rememberSesionGoogle(): SesionGoogle {
     val contextApp = remember(context) { context.applicationContext }
     val alcance = rememberCoroutineScope()
     var email by remember { mutableStateOf<String?>(null) }
+    var nombrePila by remember { mutableStateOf<String?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var mailPendiente by rememberSaveable { mutableStateOf<String?>(null) }
+    var nombrePendiente by rememberSaveable { mutableStateOf<String?>(null) }
     var ocupado by remember { mutableStateOf(false) }
     var inicializando by remember { mutableStateOf(true) }
     val enCurso = remember { AtomicBoolean(false) }
 
     LaunchedEffect(contextApp) {
         try {
-            val cuenta = contextApp.emailSesionGuardado()
-                ?.trim()
-                ?.takeIf(String::isNotEmpty)
-                ?: return@LaunchedEffect
+            val cuenta = contextApp.cuentaSesionGuardada() ?: return@LaunchedEffect
             val clientId = BuildConfig.GOOGLE_WEB_CLIENT_ID.trim()
             if (clientId.isBlank()) {
                 error = context.getString(R.string.error_falta_client_id)
@@ -96,7 +97,8 @@ internal fun rememberSesionGoogle(): SesionGoogle {
             when (autorizarEnSilencio(actividad)) {
                 RestauracionPlanillas.Autorizada,
                 RestauracionPlanillas.SinConexion -> {
-                    email = cuenta
+                    email = cuenta.email
+                    nombrePila = cuenta.nombrePila
                     error = null
                 }
                 RestauracionPlanillas.RequierePermiso -> {
@@ -117,24 +119,29 @@ internal fun rememberSesionGoogle(): SesionGoogle {
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { resultado ->
         enCurso.set(false)
-        val cuenta = mailPendiente
+        val mail = mailPendiente
+        val nombre = nombrePendiente
         mailPendiente = null
+        nombrePendiente = null
         when (val lectura = leerResultadoPermiso(context, resultado)) {
             PermisoPlanillas.Concedido -> {
-                if (cuenta.isNullOrBlank()) {
+                if (mail.isNullOrBlank()) {
                     ocupado = false
                     email = null
+                    nombrePila = null
                     error = context.getString(R.string.error_permiso_denegado)
                 } else {
                     alcance.launch {
                         try {
-                            contextApp.guardarEmailSesion(cuenta)
-                            email = cuenta
+                            contextApp.guardarCuentaSesion(mail, nombre)
+                            email = mail
+                            nombrePila = nombre
                             error = null
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
                             email = null
+                            nombrePila = null
                             error = context.getString(R.string.error_sesion_persistencia)
                         } finally {
                             ocupado = false
@@ -145,6 +152,7 @@ internal fun rememberSesionGoogle(): SesionGoogle {
             is PermisoPlanillas.Fallo -> {
                 ocupado = false
                 email = null
+                nombrePila = null
                 error = context.getString(lectura.mensaje)
             }
         }
@@ -152,6 +160,7 @@ internal fun rememberSesionGoogle(): SesionGoogle {
 
     return SesionGoogle(
         email = email,
+        nombrePila = nombrePila,
         error = error,
         ocupado = ocupado,
         inicializando = inicializando,
@@ -161,6 +170,7 @@ internal fun rememberSesionGoogle(): SesionGoogle {
             if (clientId.isBlank()) {
                 enCurso.set(false)
                 email = null
+                nombrePila = null
                 error = context.getString(R.string.error_falta_client_id)
                 return@entrar
             }
@@ -168,10 +178,12 @@ internal fun rememberSesionGoogle(): SesionGoogle {
             if (actividad == null) {
                 enCurso.set(false)
                 email = null
+                nombrePila = null
                 error = context.getString(R.string.error_sesion)
                 return@entrar
             }
             email = null
+            nombrePila = null
             error = null
             ocupado = true
             alcance.launch {
@@ -184,10 +196,12 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                     enCurso.set(false)
                     ocupado = false
                     email = null
+                    nombrePila = null
                     error = actividad.getString(mensajeInicioSesion(e))
                     return@launch
                 }
-                mailPendiente = cuenta
+                mailPendiente = cuenta.email
+                nombrePendiente = cuenta.nombrePila
                 try {
                     val autorizacion = Identity.getAuthorizationClient(actividad)
                         .authorize(solicitudPlanillas())
@@ -198,8 +212,10 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                             if (pendiente == null) {
                                 enCurso.set(false)
                                 mailPendiente = null
+                                nombrePendiente = null
                                 ocupado = false
                                 email = null
+                                nombrePila = null
                                 error = actividad.getString(R.string.error_permiso)
                             } else {
                                 try {
@@ -209,8 +225,10 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                                 } catch (_: Exception) {
                                     enCurso.set(false)
                                     mailPendiente = null
+                                    nombrePendiente = null
                                     ocupado = false
                                     email = null
+                                    nombrePila = null
                                     error = actividad.getString(R.string.error_permiso)
                                 }
                             }
@@ -218,24 +236,29 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                         autorizacion.puedeLeerPlanillas() -> {
                             enCurso.set(false)
                             mailPendiente = null
+                            nombrePendiente = null
                             try {
-                                contextApp.guardarEmailSesion(cuenta)
+                                contextApp.guardarCuentaSesion(cuenta.email, cuenta.nombrePila)
                                 ocupado = false
-                                email = cuenta
+                                email = cuenta.email
+                                nombrePila = cuenta.nombrePila
                                 error = null
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (_: Exception) {
                                 ocupado = false
                                 email = null
+                                nombrePila = null
                                 error = actividad.getString(R.string.error_sesion_persistencia)
                             }
                         }
                         else -> {
                             enCurso.set(false)
                             mailPendiente = null
+                            nombrePendiente = null
                             ocupado = false
                             email = null
+                            nombrePila = null
                             error = actividad.getString(R.string.error_permiso_denegado)
                         }
                     }
@@ -245,8 +268,10 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                 } catch (e: Exception) {
                     enCurso.set(false)
                     mailPendiente = null
+                    nombrePendiente = null
                     ocupado = false
                     email = null
+                    nombrePila = null
                     error = actividad.getString(mensajePermiso(e))
                 }
             }
@@ -270,8 +295,10 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                 }
                 enCurso.set(false)
                 mailPendiente = null
+                nombrePendiente = null
                 ocupado = false
                 email = null
+                nombrePila = null
                 error = if (falloPersistencia) {
                     context.getString(R.string.error_sesion_persistencia)
                 } else {
@@ -290,8 +317,10 @@ internal fun rememberSesionGoogle(): SesionGoogle {
                 }
                 enCurso.set(false)
                 mailPendiente = null
+                nombrePendiente = null
                 ocupado = false
                 email = null
+                nombrePila = null
                 if (error == null) {
                     error = context.getString(R.string.error_planilla_permiso)
                 }
@@ -300,18 +329,38 @@ internal fun rememberSesionGoogle(): SesionGoogle {
     )
 }
 
-private suspend fun Context.emailSesionGuardado(): String? =
-    sesionGoogleDataStore.data.first()[EMAIL_SESION]
+private data class CuentaSesionPersistida(
+    val email: String,
+    val nombrePila: String?,
+)
 
-private suspend fun Context.guardarEmailSesion(email: String) {
+private suspend fun Context.cuentaSesionGuardada(): CuentaSesionPersistida? {
+    val preferencias = sesionGoogleDataStore.data.first()
+    val email = preferencias[EMAIL_SESION]
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
+        ?: return null
+    return CuentaSesionPersistida(
+        email = email,
+        nombrePila = preferencias[NOMBRE_PILA_SESION]?.trim()?.takeIf(String::isNotEmpty),
+    )
+}
+
+private suspend fun Context.guardarCuentaSesion(email: String, nombrePila: String?) {
     sesionGoogleDataStore.edit { preferencias ->
         preferencias[EMAIL_SESION] = email
+        nombrePila
+            ?.trim()
+            ?.takeIf(String::isNotEmpty)
+            ?.let { preferencias[NOMBRE_PILA_SESION] = it }
+            ?: preferencias.remove(NOMBRE_PILA_SESION)
     }
 }
 
 private suspend fun Context.borrarEmailSesion() {
     sesionGoogleDataStore.edit { preferencias ->
         preferencias.remove(EMAIL_SESION)
+        preferencias.remove(NOMBRE_PILA_SESION)
     }
 }
 
@@ -342,7 +391,12 @@ private suspend fun autorizarEnSilencio(actividad: Activity): RestauracionPlanil
     }
 }
 
-private suspend fun entrarConGoogle(context: Context, webClientId: String): String {
+private data class CuentaGoogle(
+    val email: String,
+    val nombrePila: String?,
+)
+
+private suspend fun entrarConGoogle(context: Context, webClientId: String): CuentaGoogle {
     val opcion = GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build()
     val pedido = GetCredentialRequest.Builder()
         .addCredentialOption(opcion)
@@ -362,8 +416,24 @@ private suspend fun entrarConGoogle(context: Context, webClientId: String): Stri
     } catch (_: GoogleIdTokenParsingException) {
         throw GoogleSignInException(R.string.error_respuesta)
     }
-    return google.email?.trim()?.takeIf { it.isNotEmpty() }
+    val email = google.email?.trim()?.takeIf { it.isNotEmpty() }
         ?: throw GoogleSignInException(R.string.error_sin_mail)
+    return CuentaGoogle(
+        email = email,
+        nombrePila = nombrePilaGoogle(google.givenName, google.displayName),
+    )
+}
+
+internal fun nombrePilaGoogle(givenName: String?, displayName: String?): String? {
+    val nombre = givenName
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
+        ?: displayName
+            ?.trim()
+            ?.split(Regex("\\s+"))
+            ?.firstOrNull()
+            ?.takeIf(String::isNotEmpty)
+    return nombre?.split(Regex("\\s+"))?.firstOrNull()?.takeIf(String::isNotEmpty)
 }
 
 private suspend fun cerrarSesionGoogle(context: Context) {

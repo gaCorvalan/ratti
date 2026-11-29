@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,25 +44,34 @@ internal fun CarruselTarjetas(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
     ) {
-        Text(
-            text = stringResource(R.string.tus_tarjetas),
-            modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
-            style = RattiType.sectionTitle,
-            color = RattiColor.Ink,
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                .padding(horizontal = RattiSpace.screenMargin),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = stringResource(R.string.tus_tarjetas),
+                style = RattiType.chartTitle,
+                color = RattiColor.Ink,
+            )
+        }
         if (tarjetas.isEmpty()) {
             Text(
                 text = stringResource(R.string.sin_tarjetas),
-                modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
+                modifier = Modifier.padding(
+                    horizontal = RattiSpace.screenMargin,
+                    vertical = RattiSpace.sectionInner,
+                ),
                 style = RattiType.meta,
                 color = RattiColor.Ink72,
             )
         } else {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = RattiSpace.screenMargin),
-                horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
+                horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
             ) {
                 items(tarjetas, key = { it.id }) { tarjeta ->
                     TarjetaTile(

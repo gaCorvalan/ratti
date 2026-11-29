@@ -11,11 +11,11 @@ import java.util.Locale
  * Verde y amarillo se pintan en lima, como el semáforo del frame en rango.
  * Rojo (te quedan negativo) usa Danger, como septiembre pasado de tope.
  */
-internal fun inicioDe(modelo: ModeloFinanzas): EstadoInicio {
+internal fun inicioDe(modelo: ModeloFinanzas, nombrePila: String? = null): EstadoInicio {
     val cierre = fechaCorta(modelo.ciclo.cierre.dayOfMonth, modelo.ciclo.cierre.monthValue)
     val resumen = modelo.resumen
     return EstadoInicio(
-        saludo = "HOLA, GABRIEL.",
+        saludo = saludoInicio(nombrePila),
         mes = modelo.ciclo.nombreMes,
         cierre = cierre,
         usado = pesosEnteros(resumen.gastado),

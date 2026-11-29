@@ -15,6 +15,13 @@ import org.junit.Test
 
 class MapaInicioTest {
     @Test
+    fun saludoUsaElNombreDePilaYSiFaltaNoLoInventa() {
+        assertEquals("HOLA, GABRIEL.", saludoInicio("Gabriel"))
+        assertEquals("HOLA.", saludoInicio(null))
+        assertEquals("HOLA.", saludoInicio("  "))
+    }
+
+    @Test
     fun pesosArgentinosSinDecimales() {
         assertEquals("$1.300.000", pesos(1_300_000L))
         assertEquals("$279.251", pesos(279_251L))
@@ -38,21 +45,17 @@ class MapaInicioTest {
 
         assertEquals("Noviembre, cierra el 26/11", inicio.ciclo)
         assertFalse(inicio.ciclo.contains("2026-11"))
-        assertEquals("HOLA, GABRIEL.", inicio.saludo)
-        assertFalse(inicio.ejemplo)
+        assertEquals("HOLA.", inicio.saludo)
+        assertEquals("HOLA, GABRIEL.", inicioDe(modelo(), "Gabriel").saludo)
         assertEquals(1_020_749L, inicio.usado)
         assertEquals(1_300_000L, inicio.tope)
         assertEquals(279_251L, inicio.queda)
         assertEquals(17_450L, inicio.porDia)
         assertFalse(inicio.excedido)
         assertEquals(BandaSaldo.Naranja, inicio.bandaSaldo)
-        assertEquals("QUEDA 21,5% · MENOS DEL 25%", textoEstadoSaldo(inicio))
-        assertEquals(
-            "Te quedan $279.251 · ~$17.450\npor día hasta el 26/11",
-            captionSaldo(inicio),
-        )
-        assertTrue(textoCinta(inicio).contains("$17.450 POR DÍA HASTA EL 26/11"))
-        assertTrue(textoCinta(inicio).contains("QUEDA"))
+        assertEquals("$279.251", montoPrincipalSaldo(inicio))
+        assertEquals("Usaste $1.020.749 de $1.300.000", textoPieGasto(inicio))
+        assertEquals("QUEDA 21,5%", textoPiePorcentaje(inicio))
 
         assertEquals(listOf("Visa", "Amex"), inicio.tarjetas.map { it.marca })
         assertEquals(listOf(ColorTarjeta.Rosa, ColorTarjeta.Naranja), inicio.tarjetas.map { it.color })
@@ -81,12 +84,9 @@ class MapaInicioTest {
         assertTrue(inicio.excedido)
         assertEquals(0f, inicio.fraccionRestante)
         assertEquals(BandaSaldo.Rojo, inicio.bandaSaldo)
-        assertEquals("Te quedan −$42.000", captionSaldo(inicio))
-        assertEquals("QUEDA −3,2% · MENOS DEL 15%", textoEstadoSaldo(inicio))
-        assertFalse(captionSaldo(inicio).contains("por día"))
-        assertEquals("TE PASASTE 3,2%", marcaSemaforo(inicio))
-        assertFalse(textoCinta(inicio).contains("POR DÍA"))
-        assertTrue(textoCinta(inicio).contains("TE PASASTE"))
+        assertEquals("$42.000", montoPrincipalSaldo(inicio))
+        assertEquals("Gastaste $1.342.000 de $1.300.000", textoPieGasto(inicio))
+        assertEquals("103% DEL TOPE", textoPiePorcentaje(inicio))
     }
 
     @Test
@@ -101,7 +101,7 @@ class MapaInicioTest {
     }
 
     @Test
-    fun verdeHastaCuarentaYCincoYDespuesSinColetilla() {
+    fun bandasUsanLosUmbralesDeQuinceYVeinticincoPorCiento() {
         val justo = EstadoInicio(
             saludo = "HOLA, GABRIEL.",
             mes = "Noviembre",
@@ -114,11 +114,13 @@ class MapaInicioTest {
             teQuedan = 455_000L,
         )
         assertEquals(BandaSaldo.Verde, justo.bandaSaldo)
-        assertEquals("QUEDA 35% · MENOS DEL 45%", textoEstadoSaldo(justo))
+        assertEquals("QUEDA 35%", textoPiePorcentaje(justo))
 
         val holgado = justo.copy(teQuedan = 650_000L, usado = 650_000L)
         assertEquals(BandaSaldo.Verde, holgado.bandaSaldo)
-        assertEquals("QUEDA 50%", textoEstadoSaldo(holgado))
+        assertEquals("QUEDA 50%", textoPiePorcentaje(holgado))
+        assertEquals(BandaSaldo.Naranja, justo.copy(teQuedan = 324_999L).bandaSaldo)
+        assertEquals(BandaSaldo.Rojo, justo.copy(teQuedan = 194_999L).bandaSaldo)
     }
 
     @Test
