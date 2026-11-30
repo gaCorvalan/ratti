@@ -6,4 +6,12 @@
     <string name="debug_inicio_rojo">Estado rojo</string>
     <string name="debug_inicio_pasado">Pasado del tope</string>
     <string name="debug_inicio_cargando">Cargando</string>
+    <string name="debug_sobra_titulo">Tarjeta «Sobra del sueldo»</string>
+    <string name="debug_sobra_real">Sobra · datos reales</string>
+    <string name="debug_sobra_normal">Sobra · normal</string>
+    <string name="debug_sobra_ciclo">Sobra · cambio de ciclo</string>
+    <string name="debug_sobra_cobro">Sobra · día de cobro</string>
+    <string name="debug_sobra_rojo">Sobra · en rojo</string>
+    <string name="debug_sobra_sueldo">Sobra · sin sueldo</string>
+    <string name="debug_sobra_cargando">Sobra · cargando</string>
 </resources>

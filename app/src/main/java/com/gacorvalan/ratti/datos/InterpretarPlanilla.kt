@@ -10,9 +10,12 @@ internal fun interpretarPlanilla(
     hoy: LocalDate,
 ): ModeloFinanzas {
     val semaforo = pestanas.grilla("Semáforo")
+    val proximoMes = pestanas.grilla("Próximo mes")
+    val movimientos = pestanas.grilla("Movimientos")
+    val historialGrilla = pestanas.grilla("Historial")
     val cicloLeido = interpretarCiclo(semaforo, hoy)
     val historial = interpretarHistorial(
-        historial = pestanas.grilla("Historial"),
+        historial = historialGrilla,
         categoriasResumen = pestanas.grilla("Categorías resumen"),
         codigoActual = cicloLeido.codigo,
     )
@@ -21,15 +24,24 @@ internal fun interpretarPlanilla(
         ciclo = ciclo,
         resumen = interpretarResumen(semaforo, ciclo),
         tarjetas = interpretarTarjetas(
-            proximoMes = pestanas.grilla("Próximo mes"),
+            proximoMes = proximoMes,
             fijos = pestanas.grilla("Fijos y cuotas"),
-            movimientos = pestanas.grilla("Movimientos"),
+            movimientos = movimientos,
             codigoCiclo = ciclo.codigo,
             tipoCambio = tipoDeCambio(semaforo),
         ),
-        ultimosMovimientos = ultimosMovimientos(pestanas.grilla("Movimientos")),
+        ultimosMovimientos = ultimosMovimientos(movimientos),
         historial = historial,
         ahorros = interpretarAhorros(pestanas.grilla("Fondos")),
+        sobraSueldo = interpretarSobraSueldo(
+            semaforo = semaforo,
+            proximoMes = proximoMes,
+            movimientos = movimientos,
+            aportes = pestanas.grilla("Aportes"),
+            historial = historialGrilla,
+            codigoCiclo = ciclo.codigo,
+        ),
+        fechaLectura = hoy,
         tipoCambio = tipoDeCambio(semaforo),
     )
 }

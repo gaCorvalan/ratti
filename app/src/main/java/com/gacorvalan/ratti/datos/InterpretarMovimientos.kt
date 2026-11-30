@@ -71,6 +71,35 @@ internal fun ultimosMovimientos(movimientos: Grilla): List<Movimiento> {
         .map { it.aMovimiento() }
 }
 
+/**
+ * Efectivo, débito, transferencia y Cuenta DNI del ciclo [codigoCiclo].
+ * La columna Ciclo decide: un movimiento del ciclo cerrado no entra aunque la fecha caiga ahora.
+ * Un monto negativo resta: es un reintegro cargado en Movimientos.
+ */
+internal fun gastosNoTarjeta(
+    movimientos: Grilla,
+    codigoCiclo: String,
+): Double {
+    return leerMovimientos(movimientos)
+        .asSequence()
+        .filter { it.esGastoNoTarjeta }
+        .filter { it.ciclo == codigoCiclo }
+        .filter { esMedioNoTarjeta(it.medio) }
+        .sumOf { it.monto }
+}
+
+/** Compras con Visa o Amex del ciclo, con el signo de la planilla. No usa gasto neto ni bruto. */
+internal fun sumaMovimientosTarjeta(
+    movimientos: Grilla,
+    codigoCiclo: String,
+): Double {
+    return leerMovimientos(movimientos)
+        .asSequence()
+        .filter { !esEjemplo(it.notas) && !esMovimientoDeAhorro(it.categoria) }
+        .filter { it.ciclo == codigoCiclo && esMedioTarjeta(it.medio) }
+        .sumOf { it.monto }
+}
+
 private data class FilaMovimiento(
     val fecha: LocalDate?,
     val comercio: String,
@@ -248,3 +277,38 @@ private fun esEjemplo(notas: String): Boolean = normalizar(notas) == "ejemplo"
 
 private fun esMovimientoDeAhorro(categoria: String): Boolean =
     normalizar(categoria) == "movimiento de ahorro"
+
+private fun esMedioNoTarjeta(medio: String): Boolean {
+    val normal = normalizar(medio)
+    return normal == "efectivo" ||
+        normal == "debito" ||
+        normal == "cuenta dni" ||
+        normal.startsWith("cuenta dni ") ||
+        normal == "transferencia" ||
+        normal.startsWith("transferencia ")
+}
+
+private fun esMedioTarjeta(medio: String): Boolean {
+    val normal = normalizar(medio)
+    return normal == "visa" || normal == "amex"
+}
+
+private val FilaMovimiento.esGastoNoTarjeta: Boolean
+    get() {
+        if (!sirveParaGasto) return false
+        val categoriaNormal = normalizar(categoria)
+        val textos = normalizar("$comercio $categoria $notas")
+        val palabras = textos.split(Regex("[^a-z0-9]+")).toSet()
+        if (
+            "ingreso" in categoriaNormal ||
+            "sueldo" in categoriaNormal ||
+            "aporte" in categoriaNormal ||
+            "reintegro" in categoriaNormal ||
+            "devolucion" in categoriaNormal ||
+            "reembolso" in categoriaNormal ||
+            "alquiler" in categoriaNormal ||
+            "vivienda" in categoriaNormal ||
+            "arq" in palabras
+        ) return false
+        return true
+    }

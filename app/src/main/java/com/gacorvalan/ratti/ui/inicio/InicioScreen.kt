@@ -23,26 +23,33 @@ import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiTheme
 import com.gacorvalan.ratti.ui.theme.RattiType
+import com.gacorvalan.ratti.ui.sobra.SobraSueldoVista
+import com.gacorvalan.ratti.ui.sobra.TarjetaSobraSueldo
 
 @Composable
-fun InicioScreen(
+internal fun InicioScreen(
     estado: EstadoInicio,
     modifier: Modifier = Modifier,
     onTarjeta: (TarjetaInicio) -> Unit = {},
     onVerTodos: () -> Unit = {},
+    onSobraSueldo: () -> Unit = {},
     onSalir: (() -> Unit)? = null,
     aviso: String? = null,
+    sobraSueldo: SobraSueldoVista? = null,
 ) {
     var estadoForzado by remember(estado) { mutableStateOf<EstadoInicio?>(null) }
     var forzarCarga by remember(estado) { mutableStateOf(false) }
+    var sobraForzada by remember(estado, sobraSueldo) { mutableStateOf<SobraSueldoVista?>(null) }
     var mostrarConfirmacion by rememberSaveable { mutableStateOf(false) }
 
     InicioDebugMenu(
         estado = estado,
+        sobra = sobraSueldo,
         onEstadoForzado = {
             estadoForzado = it
             forzarCarga = false
         },
+        onSobraForzada = { sobraForzada = it },
         onForzarCarga = {
             forzarCarga = it
             if (it) estadoForzado = null
@@ -56,8 +63,10 @@ fun InicioScreen(
                 modifier = modifier.then(modifierDebug),
                 onTarjeta = onTarjeta,
                 onVerTodos = onVerTodos,
+                onSobraSueldo = onSobraSueldo,
                 onSalir = onSalir?.let { { mostrarConfirmacion = true } },
                 aviso = aviso,
+                sobraSueldo = sobraForzada ?: sobraSueldo,
             )
         }
     }
@@ -79,8 +88,10 @@ private fun ContenidoInicio(
     modifier: Modifier,
     onTarjeta: (TarjetaInicio) -> Unit,
     onVerTodos: () -> Unit,
+    onSobraSueldo: () -> Unit,
     onSalir: (() -> Unit)?,
     aviso: String?,
+    sobraSueldo: SobraSueldoVista?,
 ) {
     Column(
         modifier = modifier
@@ -103,6 +114,13 @@ private fun ContenidoInicio(
         }
         EditorialInicio(estado = estado)
         TarjetaSaldoInicio(estado = estado)
+        if (sobraSueldo != null) {
+            TarjetaSobraSueldo(
+                vista = sobraSueldo,
+                modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
+                alAbrir = onSobraSueldo,
+            )
+        }
         CarruselTarjetas(tarjetas = estado.tarjetas, onTarjeta = onTarjeta)
         ConsumosInicio(consumos = estado.consumos, onVerTodos = onVerTodos)
         if (onSalir != null) {
@@ -115,7 +133,11 @@ private fun ContenidoInicio(
 @Composable
 private fun InicioScreenPreview() {
     RattiTheme {
-        InicioScreen(estado = DatosEjemplo.inicio, onSalir = {})
+        InicioScreen(
+            estado = DatosEjemplo.inicio,
+            onSalir = {},
+            sobraSueldo = com.gacorvalan.ratti.ui.sobra.sobraEjemploPreview(),
+        )
     }
 }
 
