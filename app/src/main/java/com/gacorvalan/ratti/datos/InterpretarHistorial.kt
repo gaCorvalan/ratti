@@ -35,6 +35,7 @@ internal fun interpretarHistorial(
     val tabla = historial.tabla("ciclo", "tope", "gasto neto")
         ?: Tabla(COLUMNAS_HISTORIAL, historial.filas.drop(4))
     val colCiclo = tabla.columna("ciclo")
+    val colInicio = tabla.columna("inicio")
     val colCierre = tabla.columna("cierre")
     val colEstado = tabla.columna("estado")
     val colTope = tabla.columna("tope")
@@ -63,6 +64,7 @@ internal fun interpretarHistorial(
             gasto = neto ?: bruto ?: 0.0,
             tope = tabla.numero(fila, colTope) ?: 0.0,
             categorias = montos,
+            inicio = tabla.fecha(fila, colInicio),
         )
     }.sortedBy { it.codigo }
 }

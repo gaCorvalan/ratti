@@ -1,5 +1,6 @@
 # Changelog
 
+- Detalle de tarjeta: Resumen, Consumos y Cuotas; el día de débito entra en el ciclo y se ordena sin filtros.
 - Inicio: nuevo saldo por estado, carga con esqueleto, saludo de Google y sección «TU CUENTA».
 - Sesión de Google: se recuerda entre aperturas, se restaura sin interfaz y se puede cerrar desde Inicio.
 - Inicio: se elimina la cabecera de marca y el contenido arranca debajo de la barra de estado.

@@ -5,6 +5,7 @@ import com.gacorvalan.ratti.datos.modelo.Ciclo
 import com.gacorvalan.ratti.datos.modelo.ConsumoTarjeta
 import com.gacorvalan.ratti.datos.modelo.Cuota
 import com.gacorvalan.ratti.datos.modelo.EstadoSemaforo
+import com.gacorvalan.ratti.datos.modelo.FijoTarjeta
 import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
 import com.gacorvalan.ratti.datos.modelo.ResumenCiclo
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
@@ -33,7 +34,7 @@ class MapaDetalleTest {
         assertEquals(ColorTarjeta.Rosa, detalle.color)
         assertEquals(487_321L, detalle.total)
         assertEquals("$487.321", pesos(detalle.total))
-        assertEquals("26/11", detalle.vencimiento)
+        assertEquals("26/11", detalle.cierre)
         assertEquals("Noviembre, cierra el 26/11", detalle.ciclo)
         assertFalse(detalle.ciclo.contains("2026"))
         assertFalse(detalle.ciclo.contains("-"))
@@ -84,6 +85,42 @@ class MapaDetalleTest {
         assertEquals("NAFTA · HOY", todos.consumos[1].meta)
         assertEquals("COMIDA FUERA · AYER", todos.consumos[2].meta)
         assertFalse(todos.ciclo.contains("2026-11"))
+    }
+
+    @Test
+    fun elResumenLlevaElDiaAlCicloYConsumosQuedaSoloLoVariable() {
+        val finanzas = modelo(
+            tarjetas = listOf(
+                Tarjeta(
+                    marca = "Visa",
+                    total = 300.0,
+                    consumos = listOf(consumo("Almacen ejemplo", 100.0, "Super", LocalDate.of(2026, 11, 20))),
+                    cuotas = listOf(
+                        Cuota("Silla ejemplo", 150.0, actual = 2, total = 6, categoria = "Casa/hogar", diaDebito = 5),
+                    ),
+                    fijos = listOf(
+                        FijoTarjeta("Luz ejemplo", "Casa/hogar", 40.0, suscripcion = false, diaDebito = 30),
+                        FijoTarjeta("Serie ejemplo", "Suscripciones", 10.0, suscripcion = true, diaDebito = null),
+                    ),
+                ),
+            ),
+        )
+        val detalle = detalleDe(finanzas, inicioDe(finanzas).tarjetas.single().id, hoy)!!
+
+        assertEquals(listOf("Almacen ejemplo"), detalle.consumos.map { it.comercio })
+        assertEquals("Silla ejemplo", detalle.cuotas.single().descripcion)
+        assertEquals(300L, detalle.total)
+        assertEquals(
+            listOf("Serie ejemplo", "Almacen ejemplo", "Silla ejemplo", "Luz ejemplo"),
+            ordenarResumen(detalle.resumen, OrdenResumen.FechaReciente)
+                .filterIsInstance<BloqueResumen.Fila>()
+                .map { it.item.titulo },
+        )
+        assertEquals("30/10 · Casa/hogar", metaDe(detalle.resumen.first { it.titulo == "Luz ejemplo" }))
+        assertEquals("~26/11", metaDe(detalle.resumen.first { it.tipo == TipoItem.Suscripcion }))
+        assertEquals("05/11 · 2 de 6", metaDe(detalle.resumen.first { it.tipo == TipoItem.Cuota }))
+        assertEquals("20/11 · Super", metaDe(detalle.resumen.first { it.tipo == TipoItem.Consumo }))
+        assertTrue(detalle.resumen.none { it.titulo == "Baja ejemplo" })
     }
 
     @Test

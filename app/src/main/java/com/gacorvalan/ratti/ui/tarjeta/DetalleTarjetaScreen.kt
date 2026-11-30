@@ -2,6 +2,7 @@ package com.gacorvalan.ratti.ui.tarjeta
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,8 +26,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +64,7 @@ import com.gacorvalan.ratti.ui.theme.RattiTheme
 import com.gacorvalan.ratti.ui.theme.RattiType
 import java.time.LocalDate
 
-private enum class Pestana { Consumos, Cuotas }
+private enum class Pestana { Resumen, Consumos, Cuotas }
 
 @Composable
 internal fun DetalleTarjetaScreen(
@@ -68,8 +74,11 @@ internal fun DetalleTarjetaScreen(
 ) {
     val finanzas = (inicio.carga as? CargaInicio.Listo)?.finanzas
     val detalle = finanzas?.let { detalleDe(it, tarjetaId, LocalDate.now()) }
-    var pestanaNombre by rememberSaveable(tarjetaId) { mutableStateOf(Pestana.Consumos.name) }
+    var pestanaNombre by rememberSaveable(tarjetaId) { mutableStateOf(Pestana.Resumen.name) }
+    var ordenNombre by rememberSaveable(tarjetaId) { mutableStateOf(OrdenResumen.FechaReciente.name) }
+    var hojaOrdenar by rememberSaveable(tarjetaId) { mutableStateOf(false) }
     val pestana = Pestana.valueOf(pestanaNombre)
+    val orden = OrdenResumen.valueOf(ordenNombre)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -86,9 +95,21 @@ internal fun DetalleTarjetaScreen(
             else -> CuerpoDetalle(
                 detalle = detalle,
                 pestana = pestana,
+                orden = orden,
                 onPestana = { pestanaNombre = it.name },
+                onOrdenar = { hojaOrdenar = true },
             )
         }
+    }
+    if (hojaOrdenar) {
+        HojaOrdenar(
+            elegida = orden,
+            onElegir = {
+                ordenNombre = it.name
+                hojaOrdenar = false
+            },
+            onCerrar = { hojaOrdenar = false },
+        )
     }
 }
 
@@ -132,16 +153,23 @@ internal fun ConsumosCicloScreen(
 private fun ColumnScope.CuerpoDetalle(
     detalle: DetalleTarjeta,
     pestana: Pestana,
+    orden: OrdenResumen,
     onPestana: (Pestana) -> Unit,
+    onOrdenar: () -> Unit,
 ) {
+    val bloques = ordenarResumen(detalle.resumen, orden)
     ColumnaScroll {
         HeroTarjeta(detalle)
         Segmentos(activa = pestana, onElegir = onPestana)
         when (pestana) {
-            Pestana.Consumos -> if (detalle.consumos.isEmpty()) {
-                VacioEnLista(stringResource(R.string.sin_consumos_tarjeta))
-            } else {
-                detalle.consumos.forEach { FilaConsumoDetalle(it) }
+            Pestana.Resumen -> ListaResumen(detalle, bloques, onOrdenar)
+            Pestana.Consumos -> {
+                val consumos = detalle.resumen.filter { it.tipo == TipoItem.Consumo }
+                if (consumos.isEmpty()) {
+                    VacioEnLista(stringResource(R.string.sin_consumos_tarjeta))
+                } else {
+                    consumos.forEach { FilaEtiqueta(it) }
+                }
             }
             Pestana.Cuotas -> if (detalle.cuotas.isEmpty()) {
                 VacioEnLista(stringResource(R.string.sin_cuotas))
@@ -151,6 +179,79 @@ private fun ColumnScope.CuerpoDetalle(
         }
     }
 }
+
+@Composable
+private fun ListaResumen(
+    detalle: DetalleTarjeta,
+    bloques: List<BloqueResumen>,
+    onOrdenar: () -> Unit,
+) {
+    EncabezadoResumen(cantidad = detalle.resumen.size, onOrdenar = onOrdenar)
+    if (bloques.isEmpty()) {
+        VacioEnLista(stringResource(R.string.sin_resumen))
+    } else {
+        bloques.forEach { bloque ->
+            when (bloque) {
+                is BloqueResumen.Subtotal -> FilaSubtotal(bloque)
+                is BloqueResumen.Fila -> FilaEtiqueta(bloque.item)
+            }
+        }
+    }
+    TotalResumen(detalle.total)
+    Text(
+        text = stringResource(R.string.nota_proyeccion),
+        style = RattiType.heroSubtitle,
+        color = RattiColor.Ink60,
+    )
+}
+
+@Composable
+private fun EncabezadoResumen(
+    cantidad: Int,
+    onOrdenar: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = pluralString(R.plurals.movimientos_resumen, cantidad),
+            modifier = Modifier.weight(1f),
+            style = RattiType.listCount,
+            color = RattiColor.Ink60,
+        )
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(RattiRadius.full))
+                .border(1.dp, RattiColor.Ink12, RoundedCornerShape(RattiRadius.full))
+                .background(RattiColor.White)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onOrdenar,
+                )
+                .padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_ordenar),
+                contentDescription = null,
+                tint = RattiColor.Ink,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = stringResource(R.string.ordenar),
+                style = RattiType.sortButton,
+                color = RattiColor.Ink,
+            )
+        }
+    }
+}
+
+@Composable
+private fun pluralString(id: Int, cantidad: Int): String = pluralStringResource(id, cantidad, cantidad)
 
 @Composable
 private fun ColumnScope.ColumnaScroll(contenido: @Composable () -> Unit) {
@@ -269,22 +370,17 @@ private fun HeroTarjeta(detalle: DetalleTarjeta) {
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.vencimiento),
+                        text = stringResource(R.string.cierra_el),
                         style = RattiType.heroLabel,
                         color = RattiColor.Ink,
                     )
                     Text(
-                        text = detalle.vencimiento,
+                        text = detalle.cierre,
                         style = RattiType.dueDate,
                         color = RattiColor.Ink,
                     )
                 }
             }
-            Text(
-                text = detalle.ciclo,
-                style = RattiType.meta,
-                color = RattiColor.Ink,
-            )
         }
     }
 }
@@ -322,10 +418,261 @@ private fun Segmentos(
             ) {
                 Text(
                     text = stringResource(
-                        if (pestana == Pestana.Consumos) R.string.pestana_consumos else R.string.pestana_cuotas,
+                        when (pestana) {
+                            Pestana.Resumen -> R.string.pestana_resumen
+                            Pestana.Consumos -> R.string.pestana_consumos
+                            Pestana.Cuotas -> R.string.pestana_cuotas
+                        },
                     ),
                     style = RattiType.segment,
                     color = RattiColor.Ink,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilaEtiqueta(item: ItemResumen) {
+    val fondo = when (item.color) {
+        ColorConsumo.Teal -> RattiColor.Teal
+        ColorConsumo.Rosa -> RattiColor.Pink
+        ColorConsumo.Naranja -> RattiColor.Tangerine
+        ColorConsumo.Lima -> RattiColor.Lime
+        ColorConsumo.Cobalto -> RattiColor.Cobalt
+    }
+    val tinta = if (item.color == ColorConsumo.Cobalto) RattiColor.White else RattiColor.Ink
+    val meta = metaDe(item)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(71.dp)
+            .clip(RoundedCornerShape(RattiRadius.row))
+            .background(RattiColor.White)
+            .padding(horizontal = RattiSpace.rowPadding),
+        horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .background(fondo, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = item.inicial,
+                style = RattiType.badgeInitial,
+                color = tinta,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = item.titulo,
+                style = RattiType.txTitle,
+                color = RattiColor.Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = etiquetaDe(item.tipo),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RattiRadius.skeleton))
+                        .background(RattiColor.Lime)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = RattiType.tag,
+                    color = RattiColor.Ink,
+                )
+                if (meta.isNotEmpty()) {
+                    Text(
+                        text = meta,
+                        modifier = Modifier.weight(1f),
+                        style = RattiType.txMeta,
+                        color = RattiColor.Ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Text(
+            text = pesos(item.monto),
+            style = RattiType.txAmount,
+            color = RattiColor.Ink,
+        )
+    }
+}
+
+@Composable
+private fun FilaSubtotal(subtotal: BloqueResumen.Subtotal) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RattiRadius.row))
+            .background(RattiColor.White)
+            .padding(horizontal = RattiSpace.cardPadding, vertical = RattiSpace.rowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+    ) {
+        Text(
+            text = stringResource(
+                when (subtotal.tipo) {
+                    TipoItem.Fijo -> R.string.grupo_fijos
+                    TipoItem.Suscripcion -> R.string.grupo_suscripciones
+                    TipoItem.Cuota -> R.string.grupo_cuotas
+                    TipoItem.Consumo -> R.string.grupo_consumos
+                },
+            ),
+            modifier = Modifier.weight(1f),
+            style = RattiType.totalLabel,
+            color = RattiColor.Ink,
+        )
+        Text(
+            text = pesos(subtotal.monto),
+            style = RattiType.txAmount,
+            color = RattiColor.Ink,
+        )
+    }
+}
+
+@Composable
+private fun TotalResumen(total: Long) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RattiRadius.row))
+            .background(RattiColor.White)
+            .padding(RattiSpace.cardPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+    ) {
+        Text(
+            text = stringResource(R.string.total_a_pagar_cierre),
+            modifier = Modifier.weight(1f),
+            style = RattiType.totalLabel,
+            color = RattiColor.Ink,
+        )
+        Text(
+            text = pesos(total),
+            style = RattiType.totalAmount,
+            color = RattiColor.Ink,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HojaOrdenar(
+    elegida: OrdenResumen,
+    onElegir: (OrdenResumen) -> Unit,
+    onCerrar: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onCerrar,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = RattiColor.Cream,
+        contentColor = RattiColor.Ink,
+        scrimColor = RattiColor.Ink.copy(alpha = 0.4f),
+        tonalElevation = 0.dp,
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = RattiSpace.screenMargin)
+                .padding(top = 10.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(width = 40.dp, height = 5.dp)
+                    .clip(RoundedCornerShape(RattiRadius.full))
+                    .background(RattiColor.Ink.copy(alpha = 0.2f)),
+            )
+            Text(
+                text = stringResource(R.string.ordenar_titulo),
+                style = RattiType.sortTitle,
+                color = RattiColor.Ink,
+            )
+            Text(
+                text = stringResource(R.string.ordenar_se_aplica),
+                style = RattiType.listCount,
+                color = RattiColor.Ink60,
+            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OrdenResumen.entries.forEach { opcion ->
+                    OpcionOrdenar(
+                        texto = stringResource(textoDe(opcion)),
+                        elegida = opcion == elegida,
+                        onClick = { onElegir(opcion) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun textoDe(orden: OrdenResumen): Int = when (orden) {
+    OrdenResumen.FechaReciente -> R.string.ordenar_fecha_reciente
+    OrdenResumen.FechaVieja -> R.string.ordenar_fecha_vieja
+    OrdenResumen.MontoMayor -> R.string.ordenar_monto_mayor
+    OrdenResumen.MontoMenor -> R.string.ordenar_monto_menor
+    OrdenResumen.Tipo -> R.string.ordenar_tipo
+    OrdenResumen.Categoria -> R.string.ordenar_categoria
+}
+
+@Composable
+private fun OpcionOrdenar(
+    texto: String,
+    elegida: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = elegida,
+                onClick = onClick,
+                role = Role.RadioButton,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            )
+            .padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = texto,
+            modifier = Modifier.weight(1f),
+            style = if (elegida) RattiType.sortOptionOn else RattiType.sortOption,
+            color = RattiColor.Ink,
+        )
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(if (elegida) RattiColor.Lime else Color.Transparent)
+                .border(1.5.dp, RattiColor.Ink, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (elegida) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check_ordenar),
+                    contentDescription = null,
+                    tint = RattiColor.Ink,
+                    modifier = Modifier.size(12.dp),
                 )
             }
         }
@@ -486,7 +833,13 @@ private fun DetalleConsumosPreview() {
     RattiTheme {
         Column(Modifier.statusBarsPadding()) {
             NavEncabezado(titulo = "Visa", onVolver = {})
-            CuerpoDetalle(detalle = ejemploVisa, pestana = Pestana.Consumos, onPestana = {})
+            CuerpoDetalle(
+                detalle = ejemploVisa,
+                pestana = Pestana.Resumen,
+                orden = OrdenResumen.FechaReciente,
+                onPestana = {},
+                onOrdenar = {},
+            )
         }
     }
 }
@@ -497,7 +850,13 @@ private fun DetalleCuotasPreview() {
     RattiTheme {
         Column(Modifier.statusBarsPadding()) {
             NavEncabezado(titulo = "Visa", onVolver = {})
-            CuerpoDetalle(detalle = ejemploVisa, pestana = Pestana.Cuotas, onPestana = {})
+            CuerpoDetalle(
+                detalle = ejemploVisa,
+                pestana = Pestana.Cuotas,
+                orden = OrdenResumen.FechaReciente,
+                onPestana = {},
+                onOrdenar = {},
+            )
         }
     }
 }
@@ -515,9 +874,12 @@ private fun DetalleVacioPreview() {
                     color = ColorTarjeta.Naranja,
                     consumos = emptyList(),
                     cuotas = emptyList(),
+                    resumen = emptyList(),
                 ),
                 pestana = Pestana.Consumos,
+                orden = OrdenResumen.FechaReciente,
                 onPestana = {},
+                onOrdenar = {},
             )
         }
     }
@@ -526,10 +888,60 @@ private fun DetalleVacioPreview() {
 private val ejemploVisa = DetalleTarjeta(
     titulo = "Visa",
     pastilla = "VISA",
-    total = 487_320L,
-    vencimiento = "12/11",
+    total = 153_720L,
+    cierre = "26/11",
     ciclo = "Noviembre, cierra el 26/11",
     color = ColorTarjeta.Rosa,
+    resumen = listOf(
+        ItemResumen(
+            id = "luz",
+            titulo = "Luz ejemplo",
+            monto = 12_000L,
+            tipo = TipoItem.Fijo,
+            fecha = LocalDate.of(2026, 11, 10),
+            aproximada = false,
+            categoria = "Casa/hogar",
+            avance = null,
+            inicial = "L",
+            color = ColorConsumo.Teal,
+        ),
+        ItemResumen(
+            id = "net",
+            titulo = "Serie ejemplo",
+            monto = 8_000L,
+            tipo = TipoItem.Suscripcion,
+            fecha = LocalDate.of(2026, 11, 3),
+            aproximada = false,
+            categoria = "Suscripciones",
+            avance = null,
+            inicial = "S",
+            color = ColorConsumo.Rosa,
+        ),
+        ItemResumen(
+            id = "tv",
+            titulo = "TV ejemplo",
+            monto = 85_400L,
+            tipo = TipoItem.Cuota,
+            fecha = LocalDate.of(2026, 11, 26),
+            aproximada = true,
+            categoria = "Casa/hogar",
+            avance = "2 de 6",
+            inicial = "T",
+            color = ColorConsumo.Naranja,
+        ),
+        ItemResumen(
+            id = "jumbo",
+            titulo = "Almacen ejemplo",
+            monto = 48_320L,
+            tipo = TipoItem.Consumo,
+            fecha = LocalDate.of(2026, 11, 18),
+            aproximada = false,
+            categoria = "Super",
+            avance = null,
+            inicial = "A",
+            color = ColorConsumo.Lima,
+        ),
+    ),
     consumos = listOf(
         ConsumoDetalle("1", "Jumbo", "SUPER · HOY", 48_320L, "J", ColorConsumo.Teal),
         ConsumoDetalle("2", "Rappi", "COMIDA FUERA · HOY", 12_450L, "R", ColorConsumo.Rosa),

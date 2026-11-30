@@ -10,7 +10,13 @@ internal fun interpretarPlanilla(
     hoy: LocalDate,
 ): ModeloFinanzas {
     val semaforo = pestanas.grilla("Semáforo")
-    val ciclo = interpretarCiclo(semaforo, hoy)
+    val cicloLeido = interpretarCiclo(semaforo, hoy)
+    val historial = interpretarHistorial(
+        historial = pestanas.grilla("Historial"),
+        categoriasResumen = pestanas.grilla("Categorías resumen"),
+        codigoActual = cicloLeido.codigo,
+    )
+    val ciclo = cicloLeido.copy(inicio = inicioDelCiclo(semaforo, historial, cicloLeido))
     return ModeloFinanzas(
         ciclo = ciclo,
         resumen = interpretarResumen(semaforo, ciclo),
@@ -22,11 +28,7 @@ internal fun interpretarPlanilla(
             tipoCambio = tipoDeCambio(semaforo),
         ),
         ultimosMovimientos = ultimosMovimientos(pestanas.grilla("Movimientos")),
-        historial = interpretarHistorial(
-            historial = pestanas.grilla("Historial"),
-            categoriasResumen = pestanas.grilla("Categorías resumen"),
-            codigoActual = ciclo.codigo,
-        ),
+        historial = historial,
         ahorros = interpretarAhorros(pestanas.grilla("Fondos")),
         tipoCambio = tipoDeCambio(semaforo),
     )

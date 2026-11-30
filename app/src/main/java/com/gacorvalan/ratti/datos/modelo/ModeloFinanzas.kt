@@ -26,6 +26,11 @@ internal data class Ciclo(
     val nombreMes: String,
     val cierre: LocalDate,
     val diasHastaCierre: Int,
+    /**
+     * Primer día del ciclo: el día siguiente al cierre anterior.
+     * Sale del historial; si no está, se calcula con el cierre anterior de la planilla.
+     */
+    val inicio: LocalDate = cierre.minusMonths(1).plusDays(1),
 ) {
     /** "Noviembre, cierra el 26/11". */
     val etiqueta: String
@@ -54,6 +59,17 @@ internal data class Tarjeta(
     val total: Double,
     val consumos: List<ConsumoTarjeta>,
     val cuotas: List<Cuota>,
+    /** Servicios, seguros y suscripciones activos. Las cuotas van en [cuotas]. */
+    val fijos: List<FijoTarjeta> = emptyList(),
+)
+
+internal data class FijoTarjeta(
+    val concepto: String,
+    val categoria: String,
+    val monto: Double,
+    val suscripcion: Boolean,
+    /** Día 1–31 de la columna «Día de débito». Nulo si la celda está vacía. */
+    val diaDebito: Int?,
 )
 
 internal data class ConsumoTarjeta(
@@ -68,6 +84,9 @@ internal data class Cuota(
     val monto: Double,
     val actual: Int,
     val total: Int,
+    val categoria: String = "",
+    /** Día 1–31 de la compra original. Nulo si la celda está vacía. */
+    val diaDebito: Int? = null,
 ) {
     val texto: String get() = "$actual de $total"
 }
@@ -94,6 +113,8 @@ internal data class MesHistorial(
     val gasto: Double,
     val tope: Double,
     val categorias: List<GastoCategoria>,
+    /** Primer día de ese ciclo, si la columna Inicio lo trae. */
+    val inicio: LocalDate? = null,
 )
 
 internal data class Ahorros(

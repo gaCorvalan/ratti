@@ -3,6 +3,7 @@ package com.gacorvalan.ratti.datos
 import com.gacorvalan.ratti.datos.modelo.Ciclo
 import com.gacorvalan.ratti.datos.modelo.ErrorModelo
 import com.gacorvalan.ratti.datos.modelo.EstadoSemaforo
+import com.gacorvalan.ratti.datos.modelo.MesHistorial
 import com.gacorvalan.ratti.datos.modelo.ResumenCiclo
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -99,3 +100,33 @@ private fun numeroObligatorio(
 }
 
 private fun etiquetaCiclo(texto: String): Boolean = texto == "ciclo" || texto.startsWith("ciclo ")
+
+/**
+ * El ciclo corre de cierre a cierre. El inicio es el día siguiente al cierre anterior.
+ * Primero se usa la columna Inicio del historial de este ciclo; si no está, el cierre
+ * del ciclo previo; si tampoco, la fecha de cierre anterior del semáforo.
+ */
+internal fun inicioDelCiclo(semaforo: Grilla, historial: List<MesHistorial>, ciclo: Ciclo): LocalDate {
+    val delMes = historial.firstOrNull { it.codigo == ciclo.codigo }?.inicio
+    if (delMes != null) return delMes
+    val cierrePrevio = historial
+        .filter { it.codigo < ciclo.codigo }
+        .maxByOrNull { it.codigo }
+        ?.cierre
+    if (cierrePrevio != null) return cierrePrevio.plusDays(1)
+    val anterior = cierreAnterior(semaforo)
+    if (anterior != null) return anterior.plusDays(1)
+    return ciclo.inicio
+}
+
+/** Celda del cierre anterior (semáforo, cerca de C6). No es el próximo cierre. */
+private fun cierreAnterior(semaforo: Grilla): LocalDate? {
+    val crudo = semaforo.leer(
+        columnaEtiqueta = COL_B,
+        columnaValor = COL_C,
+        filaFija = 6,
+        coincide = { texto -> "cierre" in texto && "proximo" !in texto },
+        acepta = ::esFecha,
+    )
+    return fechaDe(crudo)
+}
