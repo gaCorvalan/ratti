@@ -10,24 +10,39 @@ internal fun interpretarPlanilla(
     hoy: LocalDate,
 ): ModeloFinanzas {
     val semaforo = pestanas.grilla("Semáforo")
+    val proximoMes = pestanas.grilla("Próximo mes")
+    val movimientos = pestanas.grilla("Movimientos")
+    val historial = pestanas.grilla("Historial")
     val ciclo = interpretarCiclo(semaforo, hoy)
+    val tarjetas = interpretarTarjetas(
+        proximoMes = proximoMes,
+        fijos = pestanas.grilla("Fijos y cuotas"),
+        movimientos = movimientos,
+        codigoCiclo = ciclo.codigo,
+        tipoCambio = tipoDeCambio(semaforo),
+    )
+    val movimientosInicio = ultimosMovimientos(movimientos)
+    val historialInterpretado = interpretarHistorial(
+        historial = historial,
+        categoriasResumen = pestanas.grilla("Categorías resumen"),
+        codigoActual = ciclo.codigo,
+    )
     return ModeloFinanzas(
         ciclo = ciclo,
         resumen = interpretarResumen(semaforo, ciclo),
-        tarjetas = interpretarTarjetas(
-            proximoMes = pestanas.grilla("Próximo mes"),
-            fijos = pestanas.grilla("Fijos y cuotas"),
-            movimientos = pestanas.grilla("Movimientos"),
-            codigoCiclo = ciclo.codigo,
-            tipoCambio = tipoDeCambio(semaforo),
-        ),
-        ultimosMovimientos = ultimosMovimientos(pestanas.grilla("Movimientos")),
-        historial = interpretarHistorial(
-            historial = pestanas.grilla("Historial"),
-            categoriasResumen = pestanas.grilla("Categorías resumen"),
-            codigoActual = ciclo.codigo,
-        ),
+        tarjetas = tarjetas,
+        ultimosMovimientos = movimientosInicio,
+        historial = historialInterpretado,
         ahorros = interpretarAhorros(pestanas.grilla("Fondos")),
+        sobraSueldo = interpretarSobraSueldo(
+            semaforo = semaforo,
+            proximoMes = proximoMes,
+            movimientos = movimientos,
+            aportes = pestanas.grilla("Aportes"),
+            historial = historial,
+            codigoCiclo = ciclo.codigo,
+        ),
+        fechaLectura = hoy,
         tipoCambio = tipoDeCambio(semaforo),
     )
 }

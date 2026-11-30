@@ -159,6 +159,8 @@ private fun dm(weight: FontWeight, size: Float, line: Float) = TextStyle(
 /** Recetas aplicadas en las pantallas. El tracking es 0 en todas. */
 object RattiType {
     val amountHero = archivo(34f, 36f)
+    val sobraAmount = archivo(40f, 44f)
+    val sobraAmountSmall = archivo(26f, 30f)
     val screenTitle = archivo(28f, 32f)
     val brand = archivo(28f, 30f)
     val heroAmount = archivo(28f, 30f)
@@ -202,6 +204,16 @@ object RattiType {
     val meta = dm(FontWeight.Medium, 11f, 14f)
     val heroLabel = dm(FontWeight.Medium, 11f, 13f)
     val txMeta = dm(FontWeight.Medium, 11f, 11.4f)
+
+    val sobraDescripcion = dm(FontWeight.Medium, 13f, 16f)
+    val sobraReferencia = dm(FontWeight.Medium, 11f, 14f)
+    val sobraPie = dm(FontWeight.Bold, 14f, 18f)
+    val sobraPieDetalle = dm(FontWeight.Medium, 12f, 16f)
+    val sobraOverline = dm(FontWeight.Bold, 11f, 14f)
+    val sobraLineaTitle = dm(FontWeight.Bold, 15f, 18f)
+    val sobraLineaDetalle = dm(FontWeight.Medium, 12f, 15f)
+    val sobraLineaImporte = dm(FontWeight.Bold, 15f, 18f)
+    val sobraTotal = dm(FontWeight.ExtraBold, 13f, 16f)
 
     val overline = dm(FontWeight.ExtraBold, 11f, 14f)
     val link = dm(FontWeight.ExtraBold, 11f, 12f)

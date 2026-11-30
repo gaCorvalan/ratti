@@ -14,6 +14,10 @@ internal data class ModeloFinanzas(
     val ultimosMovimientos: List<Movimiento>,
     val historial: List<MesHistorial>,
     val ahorros: Ahorros,
+    /** Datos que alimentan «Sobra del sueldo». Si la planilla no los trae, quedan nulos. */
+    val sobraSueldo: SobraSueldo = SobraSueldo(),
+    /** Día en que se leyó esta foto de la planilla. */
+    val fechaLectura: LocalDate = LocalDate.now(),
     /**
      * Pesos por dólar, celda de tipo de cambio del semáforo.
      * Cero si la planilla no lo trae: la UI no inventa un total en pesos.
@@ -125,6 +129,35 @@ internal data class AsignacionUsdc(
     /** Meta del fondo en dólares. Nula si no está o no es en USD. */
     val metaUsd: Double? = null,
 )
+
+internal data class SobraSueldo(
+    /** Valor de Semáforo!C25. Es una estimación hasta que la planilla guarde el sueldo real del mes. */
+    val sueldo: Double? = null,
+    /** Nulo mientras la planilla no tenga una fecha de cobro. */
+    val fechaCobro: LocalDate? = null,
+    /** Parte de Gabriel de la casa. No es el total «Casa (alquiler + servicios)». */
+    val vivienda: Double? = null,
+    /** Desglose disponible del ciclo de tarjeta ya cerrado. */
+    val tarjetasCicloCerrado: TarjetasCicloCerrado? = null,
+    /** Efectivo, débito, transferencias y Cuenta DNI del ciclo en curso. */
+    val gastosNoTarjetaCiclo: Double? = null,
+    /** Suma de Aportes del ciclo en curso. Equivale a «Total aportes» del semáforo. */
+    val reintegrosCiclo: Double? = null,
+    /**
+     * Primer día del ciclo en curso.
+     * Sale de la columna Inicio del Historial, o del cierre anterior (Semáforo C6) más un día.
+     */
+    val inicioCiclo: LocalDate? = null,
+)
+
+internal data class TarjetasCicloCerrado(
+    val visa: Double? = null,
+    val amex: Double? = null,
+    /** Resumen conjunto de Historial cuando Visa y Amex no están separados. */
+    val combinado: Double? = null,
+) {
+    val separado: Boolean get() = visa != null && amex != null
+}
 
 internal sealed class ErrorModelo(message: String) : Exception(message) {
     data object SinCierre : ErrorModelo("No encontré la fecha de cierre.")

@@ -57,6 +57,8 @@ import com.gacorvalan.ratti.ui.inicio.InicioConectado
 import com.gacorvalan.ratti.ui.inicio.InicioCargandoScreen
 import com.gacorvalan.ratti.ui.inicio.CargaInicio
 import com.gacorvalan.ratti.ui.inicio.InicioViewModel
+import com.gacorvalan.ratti.ui.sobra.DetalleSobraSueldoScreen
+import com.gacorvalan.ratti.ui.sobra.sobraSueldoDe
 import com.gacorvalan.ratti.ui.tarjeta.ConsumosCicloScreen
 import com.gacorvalan.ratti.ui.tarjeta.DetalleTarjetaScreen
 import com.gacorvalan.ratti.ui.theme.RattiColor
@@ -84,6 +86,7 @@ private val TabPressSpring = spring<Float>(
 
 /** VER TODOS. No puede coincidir con el id de una tarjeta. */
 private const val DESTINO_CONSUMOS = "*"
+private const val DESTINO_SOBRA_SUELDO = "**"
 
 @Composable
 fun RattiApp() {
@@ -122,11 +125,23 @@ fun RattiApp() {
                     onSalir = sesion.salir,
                     onTarjeta = { destino = it.id },
                     onVerTodos = { destino = DESTINO_CONSUMOS },
+                    onSobraSueldo = { destino = DESTINO_SOBRA_SUELDO },
                 )
                 DESTINO_CONSUMOS -> ConsumosCicloScreen(
                     onVolver = { destino = null },
                     inicio = inicio,
                 )
+                DESTINO_SOBRA_SUELDO -> {
+                    val listo = inicio.carga as? CargaInicio.Listo
+                    if (listo == null) {
+                        InicioCargandoScreen()
+                    } else {
+                        DetalleSobraSueldoScreen(
+                            vista = sobraSueldoDe(listo.finanzas, java.time.LocalDate.now()),
+                            onVolver = { destino = null },
+                        )
+                    }
+                }
                 else -> DetalleTarjetaScreen(
                     tarjetaId = destino.orEmpty(),
                     onVolver = { destino = null },
