@@ -1,5 +1,6 @@
 # Changelog
 
+- Detalle de tarjeta: Resumen, Consumos y Cuotas; el día de débito entra en el ciclo y se ordena sin filtros.
 - Sobra del sueldo: la cuenta usa tu parte de la casa, las tarjetas del ciclo cerrado y el efectivo de este ciclo.
 - Inicio: suma la tarjeta «Sobra del sueldo» y el detalle de las dos cuentas, con datos de la planilla.
 - Inicio: nuevo saldo por estado, carga con esqueleto, saludo de Google y sección «TU CUENTA».

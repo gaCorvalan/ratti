@@ -12,34 +12,33 @@ internal fun interpretarPlanilla(
     val semaforo = pestanas.grilla("Semáforo")
     val proximoMes = pestanas.grilla("Próximo mes")
     val movimientos = pestanas.grilla("Movimientos")
-    val historial = pestanas.grilla("Historial")
-    val ciclo = interpretarCiclo(semaforo, hoy)
-    val tarjetas = interpretarTarjetas(
-        proximoMes = proximoMes,
-        fijos = pestanas.grilla("Fijos y cuotas"),
-        movimientos = movimientos,
-        codigoCiclo = ciclo.codigo,
-        tipoCambio = tipoDeCambio(semaforo),
-    )
-    val movimientosInicio = ultimosMovimientos(movimientos)
-    val historialInterpretado = interpretarHistorial(
-        historial = historial,
+    val historialGrilla = pestanas.grilla("Historial")
+    val cicloLeido = interpretarCiclo(semaforo, hoy)
+    val historial = interpretarHistorial(
+        historial = historialGrilla,
         categoriasResumen = pestanas.grilla("Categorías resumen"),
-        codigoActual = ciclo.codigo,
+        codigoActual = cicloLeido.codigo,
     )
+    val ciclo = cicloLeido.copy(inicio = inicioDelCiclo(semaforo, historial, cicloLeido))
     return ModeloFinanzas(
         ciclo = ciclo,
         resumen = interpretarResumen(semaforo, ciclo),
-        tarjetas = tarjetas,
-        ultimosMovimientos = movimientosInicio,
-        historial = historialInterpretado,
+        tarjetas = interpretarTarjetas(
+            proximoMes = proximoMes,
+            fijos = pestanas.grilla("Fijos y cuotas"),
+            movimientos = movimientos,
+            codigoCiclo = ciclo.codigo,
+            tipoCambio = tipoDeCambio(semaforo),
+        ),
+        ultimosMovimientos = ultimosMovimientos(movimientos),
+        historial = historial,
         ahorros = interpretarAhorros(pestanas.grilla("Fondos")),
         sobraSueldo = interpretarSobraSueldo(
             semaforo = semaforo,
             proximoMes = proximoMes,
             movimientos = movimientos,
             aportes = pestanas.grilla("Aportes"),
-            historial = historial,
+            historial = historialGrilla,
             codigoCiclo = ciclo.codigo,
         ),
         fechaLectura = hoy,

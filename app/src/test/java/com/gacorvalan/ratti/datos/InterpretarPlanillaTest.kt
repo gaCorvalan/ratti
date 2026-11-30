@@ -24,6 +24,7 @@ class InterpretarPlanillaTest {
         assertEquals("2024-04", modelo.ciclo.codigo)
         assertEquals("Abril", modelo.ciclo.nombreMes)
         assertEquals(LocalDate.of(2024, 4, 5), modelo.ciclo.cierre)
+        assertEquals(LocalDate.of(2024, 3, 21), modelo.ciclo.inicio)
         assertEquals(4, modelo.ciclo.diasHastaCierre)
         assertEquals("Abril, cierra el 05/04", modelo.ciclo.etiqueta)
         assertFalse(modelo.ciclo.etiqueta.contains("2024-04"))
@@ -266,6 +267,53 @@ class InterpretarPlanillaTest {
         assertEquals(2222.0, monto(meses[1], "Super"), 0.001)
         assertEquals(10.0, monto(meses[1], "Ocio"), 0.001)
         assertEquals(0.0, monto(meses[1], "Fijos"), 0.001)
+    }
+
+    @Test
+    fun elDiaDeDebitoSeLeePorEncabezadoYLoInactivoNoEntra() {
+        val fijos = Hoja()
+            .f(4, "Concepto", "Categoría", "Monto ARS", "Tarjeta", "Tipo", "Activo", "Cuota actual/total", "Día de débito")
+            .f(5, "Luz ejemplo", "Casa/hogar", 40, "Visa", "Servicio", "Sí", null, 30)
+            .f(6, "Serie ejemplo", "Ocio", 10, "Visa", "Suscripción", "Sí", null, null)
+            .f(7, "Baja ejemplo", "Ocio", 999, "Visa", "Suscripción", "No", null, 4)
+            .f(8, "Silla ejemplo", "Casa/hogar", 150, "Visa", "Cuota", "Sí", "2 de 6", 5)
+            .f(9, "Seguro ejemplo", "Transporte", 20, "Amex", "Seguro", "Revisar", null, "12")
+        val tarjetas = modelo(
+            hoy,
+            semaforo().p("B6", "Cierre anterior").p("C6", "20/03/2024"),
+            "Fijos y cuotas" to fijos,
+        ).tarjetas
+
+        assertEquals(listOf("Luz ejemplo", "Serie ejemplo"), tarjetas[0].fijos.map { it.concepto })
+        assertEquals(30, tarjetas[0].fijos[0].diaDebito)
+        assertFalse(tarjetas[0].fijos[0].suscripcion)
+        assertNull(tarjetas[0].fijos[1].diaDebito)
+        assertTrue(tarjetas[0].fijos[1].suscripcion)
+        assertEquals(listOf("Silla ejemplo"), tarjetas[0].cuotas.map { it.descripcion })
+        assertEquals(5, tarjetas[0].cuotas.single().diaDebito)
+        assertEquals("Seguro ejemplo", tarjetas[1].fijos.single().concepto)
+        assertEquals(12, tarjetas[1].fijos.single().diaDebito)
+        assertTrue(tarjetas[0].fijos.none { it.concepto == "Baja ejemplo" })
+        assertTrue(tarjetas[0].cuotas.none { it.descripcion == "Baja ejemplo" })
+    }
+
+    @Test
+    fun elInicioSaleDelHistorialYSiFaltaDelCierreAnterior() {
+        val conInicio = modeloCompleto().ciclo.inicio
+        assertEquals(LocalDate.of(2024, 3, 21), conInicio)
+
+        val historial = Hoja()
+            .f(4, "Ciclo", "Cierre", "Tope", "Gasto neto")
+            .f(5, "2024-03", "20/03/2024", 1, 1)
+            .f(6, "2024-04", null, 1, 1)
+        val porCierrePrevio = modelo(hoy, semaforo(), "Historial" to historial).ciclo.inicio
+        assertEquals(LocalDate.of(2024, 3, 21), porCierrePrevio)
+
+        val porSemaforo = modelo(
+            hoy,
+            semaforo().p("B6", "Cierre anterior").p("C6", "20/03/2024"),
+        ).ciclo.inicio
+        assertEquals(LocalDate.of(2024, 3, 21), porSemaforo)
     }
 
     @Test

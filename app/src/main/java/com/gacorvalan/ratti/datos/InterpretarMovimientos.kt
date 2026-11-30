@@ -2,6 +2,7 @@ package com.gacorvalan.ratti.datos
 
 import com.gacorvalan.ratti.datos.modelo.ConsumoTarjeta
 import com.gacorvalan.ratti.datos.modelo.Cuota
+import com.gacorvalan.ratti.datos.modelo.FijoTarjeta
 import com.gacorvalan.ratti.datos.modelo.Movimiento
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
 import java.time.LocalDate
@@ -48,11 +49,18 @@ internal fun interpretarTarjetas(
             .sortedWith(ordenPorFecha)
             .map { it.aConsumo() }
         val cuotas = cuotasDe(tablaFijos, marca, tipoCambio)
+        val fijosDeMarca = fijosDe(tablaFijos, marca, tipoCambio)
         val variable = montoProximo(proximoMes, marca, fijos = false, filaFija = if (marca == "Visa") 8 else 9)
             ?: consumos.sumOf { it.monto }
         val comprometido = montoProximo(proximoMes, marca, fijos = true, filaFija = if (marca == "Visa") 10 else 11)
             ?: sumaFijos(tablaFijos, marca, tipoCambio)
-        Tarjeta(marca = marca, total = variable + comprometido, consumos = consumos, cuotas = cuotas)
+        Tarjeta(
+            marca = marca,
+            total = variable + comprometido,
+            consumos = consumos,
+            cuotas = cuotas,
+            fijos = fijosDeMarca,
+        )
     }
 }
 
@@ -162,10 +170,12 @@ private fun tablaFijos(grilla: Grilla): Tabla {
 
 private fun cuotasDe(tabla: Tabla, marca: String, tipoCambio: Double): List<Cuota> {
     val colConcepto = tabla.columna("concepto")
+    val colCategoria = tabla.columna("categoria")
     val colTarjeta = tabla.columna("tarjeta")
     val colTipo = tabla.columna("tipo")
     val colCuota = tabla.columna("cuota actual/total") ?: tabla.columnaCon("cuota")
     val colActivo = tabla.columna("activo")
+    val colDia = columnaDiaDebito(tabla)
     val colArs = tabla.columna("monto ars")
     val colUsd = tabla.columna("monto usd")
     val colEquivalente = tabla.columnaCon("ars", "equivalente")
@@ -183,8 +193,50 @@ private fun cuotasDe(tabla: Tabla, marca: String, tipoCambio: Double): List<Cuot
             monto = montoEnPesos(fila, colArs, colUsd, colEquivalente, tipoCambio),
             actual = actual,
             total = total,
+            categoria = tabla.texto(fila, colCategoria).orEmpty(),
+            diaDebito = diaDebito(tabla, fila, colDia),
         )
     }
+}
+
+/** Servicios, seguros y suscripciones activos. Las cuotas y lo inactivo no entran. */
+private fun fijosDe(tabla: Tabla, marca: String, tipoCambio: Double): List<FijoTarjeta> {
+    val colConcepto = tabla.columna("concepto")
+    val colCategoria = tabla.columna("categoria")
+    val colTarjeta = tabla.columna("tarjeta")
+    val colTipo = tabla.columna("tipo")
+    val colActivo = tabla.columna("activo")
+    val colDia = columnaDiaDebito(tabla)
+    val colArs = tabla.columna("monto ars")
+    val colUsd = tabla.columna("monto usd")
+    val colEquivalente = tabla.columnaCon("ars", "equivalente")
+    return tabla.filasDatos.mapNotNull { fila ->
+        val concepto = tabla.texto(fila, colConcepto) ?: return@mapNotNull null
+        if (normalizar(tabla.texto(fila, colTarjeta).orEmpty()) != normalizar(marca)) return@mapNotNull null
+        if (normalizar(tabla.texto(fila, colActivo).orEmpty()) == "no") return@mapNotNull null
+        val tipo = normalizar(tabla.texto(fila, colTipo).orEmpty())
+        if (tipo == "cuota") return@mapNotNull null
+        FijoTarjeta(
+            concepto = concepto,
+            categoria = tabla.texto(fila, colCategoria).orEmpty(),
+            monto = montoEnPesos(fila, colArs, colUsd, colEquivalente, tipoCambio),
+            suscripcion = tipo == "suscripcion",
+            diaDebito = diaDebito(tabla, fila, colDia),
+        )
+    }
+}
+
+private fun columnaDiaDebito(tabla: Tabla): Int? =
+    tabla.columna("dia de debito") ?: tabla.columnaCon("dia", "debito")
+
+private fun diaDebito(tabla: Tabla, fila: List<ValorCrudo?>, columna: Int?): Int? {
+    val numero = tabla.numero(fila, columna)
+    if (numero != null) {
+        val dia = numero.toInt()
+        if (dia in 1..31 && kotlin.math.abs(numero - dia) < 0.001) return dia
+    }
+    val texto = tabla.texto(fila, columna)?.trim() ?: return null
+    return texto.toIntOrNull()?.takeIf { it in 1..31 }
 }
 
 private fun sumaFijos(tabla: Tabla, marca: String, tipoCambio: Double): Double {
