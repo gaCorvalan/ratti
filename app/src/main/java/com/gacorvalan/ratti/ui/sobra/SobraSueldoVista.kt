@@ -297,7 +297,6 @@ private val NOMBRES_MES = listOf(
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
 
-/** Valores de muestra de Figma para el Preview; la app conectada usa siempre la planilla. */
 internal fun sobraEjemploPreview(): SobraSueldoVista {
     val hoy = LocalDate.of(2026, 11, 29)
     val cierre = LocalDate.of(2026, 12, 26)

@@ -1,9 +1,6 @@
 package com.gacorvalan.ratti.ui.inicio
 
-/**
- * Valores de ejemplo, solo para previews de Compose.
- * Son los del frame de Figma (Inicio, `170:512`). La pantalla real no los usa.
- */
+/** Inicio, `170:512`. */
 object DatosEjemplo {
     val inicio = EstadoInicio(
         saludo = "HOLA, GABRIEL.",
