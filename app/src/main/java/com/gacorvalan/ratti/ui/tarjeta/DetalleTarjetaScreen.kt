@@ -296,12 +296,13 @@ private fun PuntosTarjeta(cantidad: Int, posicion: Float, haciaAdelante: Boolean
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val unica = cantidad < 2
         repeat(cantidad) { indice ->
             val distancia = indice - posicion
             Box(
                 modifier = Modifier
-                    .size(width = anchoPunto(distancia).dp, height = 8.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .size(width = anchoPunto(distancia, cantidad).dp, height = 8.dp)
+                    .clip(if (unica) CircleShape else RoundedCornerShape(4.dp))
                     .background(RattiColor.Ink.copy(alpha = opacidadPunto(distancia, haciaAdelante))),
             )
         }

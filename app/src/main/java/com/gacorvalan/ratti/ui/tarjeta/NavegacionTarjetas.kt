@@ -49,8 +49,12 @@ internal enum class SeccionPrincipal { Inicio, Tarjetas, Ahorros, Historial }
 internal fun seccionTrasAtras(seccion: SeccionPrincipal): SeccionPrincipal? =
     if (seccion == SeccionPrincipal.Tarjetas) SeccionPrincipal.Inicio else null
 
-/** Ancho del punto, en dp. Activo 20, inactivo 8, y 14 a mitad de camino. */
-internal fun anchoPunto(distanciaPaginas: Float): Float {
+/**
+ * Ancho del punto, en dp. Con dos o más: activo 20, inactivo 8, y 14 a mitad de camino.
+ * Con una sola tarjeta es un círculo de 8 (Figma 792:113), no la pastilla de 20.
+ */
+internal fun anchoPunto(distanciaPaginas: Float, cantidad: Int): Float {
+    if (cantidad < 2) return 8f
     val peso = (1f - abs(distanciaPaginas)).coerceIn(0f, 1f)
     return 8f + 12f * peso
 }

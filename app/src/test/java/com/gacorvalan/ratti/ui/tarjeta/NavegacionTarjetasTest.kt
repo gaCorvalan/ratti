@@ -77,9 +77,10 @@ class NavegacionTarjetasTest {
 
     @Test
     fun losPuntosSiguenElDesliz() {
-        assertEquals(20f, anchoPunto(0f), 0.01f)
-        assertEquals(8f, anchoPunto(1f), 0.01f)
-        assertEquals(14f, anchoPunto(0.5f), 0.01f)
+        assertEquals(20f, anchoPunto(0f, cantidad = 2), 0.01f)
+        assertEquals(8f, anchoPunto(1f, cantidad = 2), 0.01f)
+        assertEquals(14f, anchoPunto(0.5f, cantidad = 2), 0.01f)
+        assertEquals(8f, anchoPunto(0f, cantidad = 1), 0.01f)
         assertEquals(1f, opacidadPunto(0f, haciaAdelante = true), 0.01f)
         assertEquals(0.3f, opacidadPunto(1f, haciaAdelante = true), 0.01f)
         assertEquals(0.65f, opacidadPunto(-0.5f, haciaAdelante = true), 0.01f)
