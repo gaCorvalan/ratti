@@ -1,5 +1,6 @@
 # Changelog
 
+- Los textos del sueldo y el rótulo SIN META siguen el archivo de Figma vigente.
 - Inicio de sesión: bienvenida a pantalla completa, con los estados de Google y la salida desde Tu cuenta.
 - pstack: usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`.
 - Roadmap al día con lo que ya está en main, y pstack queda como la forma de trabajar.

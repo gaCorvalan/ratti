@@ -5,6 +5,7 @@ import com.gacorvalan.ratti.datos.modelo.TarjetasCicloCerrado
 import com.gacorvalan.ratti.ui.inicio.pesosEnteros
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Locale
 
 internal enum class EstadoSobraSueldo {
     Normal,
@@ -282,6 +283,9 @@ private fun lineaTarjetaCerrada(
 
 private fun nombreMes(mes: YearMonth): String = NOMBRES_MES[mes.monthValue - 1]
 
+internal fun rotuloMayusculas(plantilla: String, vararg valores: String): String =
+    plantilla.format(*valores).uppercase(Locale.forLanguageTag("es-AR"))
+
 private fun fechaCorta(fecha: LocalDate): String =
     "${fecha.dayOfMonth.toString().padStart(2, '0')}/${fecha.monthValue.toString().padStart(2, '0')}"
 
@@ -289,11 +293,10 @@ private fun fechaLarga(fecha: LocalDate): String =
     "${fechaCorta(fecha)}/${fecha.year}"
 
 private val NOMBRES_MES = listOf(
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
 
-/** Valores de muestra de Figma para el Preview; la app conectada usa siempre la planilla. */
 internal fun sobraEjemploPreview(): SobraSueldoVista {
     val hoy = LocalDate.of(2026, 11, 29)
     val cierre = LocalDate.of(2026, 12, 26)

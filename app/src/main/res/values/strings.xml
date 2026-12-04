@@ -50,7 +50,7 @@
     <string name="sobra_vivienda_corta">Casa</string>
     <string name="sobra_te_sobra">Te sobra</string>
     <string name="sobra_seccion_siguiente">SUELDO DE %1$s · SE VA ACTUALIZANDO</string>
-    <string name="sobra_seccion_anterior">SUELDO DE %1$s · PARA VIVIR EN %1$s</string>
+    <string name="sobra_seccion_anterior">SUELDO DE %1$s · PARA VIVIR EN %2$s</string>
     <string name="sobra_seccion_anterior_con_fecha">SUELDO DEL %1$s · PARA VIVIR EN %2$s</string>
     <string name="sobra_linea_sueldo">Sueldo</string>
     <string name="sobra_linea_sueldo_mes">Sueldo de %1$s</string>

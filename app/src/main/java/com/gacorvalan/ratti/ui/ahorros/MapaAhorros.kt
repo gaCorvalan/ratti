@@ -96,6 +96,14 @@ internal data class ObjetivoUi(
     val metaUsd: Double? = null,
 )
 
+internal enum class RotuloObjetivo { Fondo, SinMeta }
+
+internal fun rotuloObjetivo(objetivo: ObjetivoUi): RotuloObjetivo? = when {
+    objetivo.fondo -> RotuloObjetivo.Fondo
+    objetivo.metaUsd == null -> RotuloObjetivo.SinMeta
+    else -> null
+}
+
 private data class Definicion(val id: String, val nombre: String, val fondo: Boolean)
 
 private val OBJETIVOS = listOf(
