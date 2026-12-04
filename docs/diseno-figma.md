@@ -186,7 +186,7 @@ Estructura de chrome común, de arriba hacia abajo:
 
 1. **StatusBar** 390×44, padding `14, 24, 0, 24`, fondo Cream. Hora a la izquierda (DM Sans Medium 13/16, Ink). Iconos de señal y batería a la derecha (49×12, gap 6). Es chrome de dispositivo: no hace falta reproducirlo 1:1 en Android (se usa la status bar del sistema).
 2. Contenido (header propio de cada pantalla + lista), con padding inferior **88**.
-3. **TabBar** flotante 183×67 en `(104, 723)` — centrada: `(390 − 183) / 2 = 103,5`, redondeado a 104. Se superpone al contenido.
+3. **TabBar** flotante 239×67 en `(75,5, 723)` — centrada: `(390 − 239) / 2 = 75,5`. Se superpone al contenido.
 4. **HomeIndicator** 390×34 en y=810, píldora 134×5, radio 100, Ink al 30% en Inicio, detalles e Historial. En las cuatro pantallas de Ahorros el volcado no reportó opacidad (posible inconsistencia del archivo). Es chrome de iPhone: en Android corresponde el gesture/navigation inset, no dibujar la píldora.
 
 ---
@@ -195,13 +195,13 @@ Estructura de chrome común, de arriba hacia abajo:
 
 ### Tab bar — `Moni / TabBar` (`36:298`)
 
-Tres variantes: `Active=Inicio` (`36:299`), `Active=Historial` (`36:307`), `Active=Ahorros` (`55:346`). Todas 183×67.
+Cuatro variantes: `Active=Inicio` (`36:299`), `Active=Tarjetas` (`745:1616`), `Active=Ahorros` (`55:346`), `Active=Historial` (`36:307`). Todas 239×67.
 
 - Layout horizontal, gap **12**, padding **10** vertical / **12** horizontal, align center
 - Fondo White, trazo Ink 1,5, radio **100**
 - Sombra: blur 18, offset (0, 6), `#10101324`
-- Tres tabs de **44×44**, radio 22. La activa tiene fill Lime; las inactivas, sin fill
-- Icono 22×22 centrado, trazo Ink 1,83333, puntas y uniones redondas. Glifos: **casa** (Inicio), **billetera** (Ahorros), **barras** (Historial), en ese orden. No son los iconos Material Home / Savings / History
+- Cuatro tabs de **44×44**, radio 22. La activa tiene fill Lime; las inactivas, sin fill
+- Icono 22×22 centrado, trazo Ink 1,83333, puntas y uniones redondas. Glifos: **casa** (Inicio), **tarjeta** (Tarjetas), **alcancía** (Ahorros), **barras** (Historial), en ese orden. No son los iconos Material Home / CreditCard / Savings / History
 - Sin labels de texto
 
 ### NavHeader — `Moni / NavHeader` (`36:315`)
@@ -296,7 +296,13 @@ Frame 390×844, vertical, clip, fondo Cream.
 
 Confirmar salida: hoja desde abajo `180:1004`, con “¿CERRAR SESIÓN?”, explicación de que habrá que volver a entrar con Google y que la planilla no cambia, botones “Cerrar sesión” y “Quedarme”. El diseño posterior a salir está en `180:1104`.
 
-### 6.2 Detalle Visa — Consumos — `476:657` — `figma/detalle-visa-consumos.png`
+### 6.2 Tarjetas — `476:707`
+
+`476:657` no se programa. La pestaña usa el encabezado de Ahorros: «TARJETAS» Archivo Black 28/32, destello lima de 28 y regla de 2 px. El hero (`745:3466`, 342×110, radio 22) es un carrusel: margen 24, separación 8, la vecina asoma 16 px. Los puntos (`745:3473`) quedan 8 px debajo, centrados, gap 6. El activo mide 20×8 en Ink. El inactivo mide 8×8 en Ink al 30 %. A mitad del desliz (`746:1710`) los dos miden 14×8: el que se va al 65 % y el que entra al 50 %. Con una sola tarjeta (`792:1795`) el punto (`792:113`) es un círculo de 8 en Ink y no asoma vecina. Entrar por la tab bar abre la primera tarjeta de la planilla, en Resumen. El desliz es solo sobre el hero. Resumen, Consumos y Cuotas no se mueven, y la pestaña activa se mantiene al cambiar de tarjeta. Carga, sin sesión, error y tarjeta no encontrada (`724:635`, `724:702`, `724:769`, `724:836`) muestran el encabezado y un texto DM Sans Medium 13/18, sin hero.
+
+El cuerpo (filas, cuotas, ordenar y vacíos) sigue `476:707`, `476:683`, `496:1134`, `724:94`, `724:379`, `724:466` y `724:533`.
+
+### 6.2a Detalle Visa — Consumos — `476:657` — no programar
 
 390×844, vertical, fondo Cream.
 
@@ -506,7 +512,7 @@ Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI
 | Historial — vacío | `723:94` | 390×844 |
 | Historial — error | `723:461` | 390×844 |
 | Foundations | `37:801` | 780×1510 |
-| Moni / TabBar | `36:298` | set 613×99; variante 183×67 |
+| Moni / TabBar | `36:298` | variante 239×67, cuatro ítems |
 | Moni / CardTile | `26:264` | variante 252×94 |
 | Moni / TxRow | `26:279` | variante 342×71 |
 | Moni / NavHeader | `36:315` | 390×52 |

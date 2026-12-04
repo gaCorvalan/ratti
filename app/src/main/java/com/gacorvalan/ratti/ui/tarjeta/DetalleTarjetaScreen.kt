@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -32,14 +35,20 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gacorvalan.ratti.R
 import com.gacorvalan.ratti.datos.PlanillaRepositorio
@@ -56,6 +66,7 @@ import com.gacorvalan.ratti.ui.inicio.CargaInicio
 import com.gacorvalan.ratti.ui.inicio.ColorConsumo
 import com.gacorvalan.ratti.ui.inicio.ColorTarjeta
 import com.gacorvalan.ratti.ui.inicio.InicioViewModel
+import com.gacorvalan.ratti.ui.inicio.idTarjeta
 import com.gacorvalan.ratti.ui.inicio.pesos
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
@@ -63,54 +74,87 @@ import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiTheme
 import com.gacorvalan.ratti.ui.theme.RattiType
 import java.time.LocalDate
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.distinctUntilChanged
 
-private enum class Pestana { Resumen, Consumos, Cuotas }
+private data class TarjetaEnPantalla(
+    val id: String,
+    val marca: String,
+    val detalle: DetalleTarjeta,
+)
+
+private val OrdenesSaver = listSaver<Map<String, String>, String>(
+    save = { mapa -> mapa.flatMap { (clave, valor) -> listOf(clave, valor) } },
+    restore = { guardado ->
+        guardado.chunked(2).mapNotNull { par ->
+            if (par.size == 2) par[0] to par[1] else null
+        }.toMap()
+    },
+)
 
 @Composable
-internal fun DetalleTarjetaScreen(
-    tarjetaId: String,
-    onVolver: () -> Unit,
+internal fun TarjetasScreen(
+    tarjetaId: String?,
+    pestana: PestanaTarjeta,
+    onPestana: (PestanaTarjeta) -> Unit,
+    onTarjetaVisible: (String) -> Unit,
     inicio: InicioViewModel = viewModel { InicioViewModel(PlanillaRepositorio()) },
 ) {
     val finanzas = (inicio.carga as? CargaInicio.Listo)?.finanzas
-    val detalle = finanzas?.let { detalleDe(it, tarjetaId, LocalDate.now()) }
-    var pestanaNombre by rememberSaveable(tarjetaId) { mutableStateOf(Pestana.Resumen.name) }
-    var ordenNombre by rememberSaveable(tarjetaId) { mutableStateOf(OrdenResumen.FechaReciente.name) }
-    var hojaOrdenar by rememberSaveable(tarjetaId) { mutableStateOf(false) }
-    val pestana = Pestana.valueOf(pestanaNombre)
-    val orden = OrdenResumen.valueOf(ordenNombre)
+    val hoy = LocalDate.now()
+    val pantallas = finanzas?.tarjetas?.mapIndexed { indice, tarjeta ->
+        val id = idTarjeta(indice, tarjeta.marca)
+        TarjetaEnPantalla(
+            id = id,
+            marca = tarjeta.marca,
+            detalle = detalleDe(finanzas, id, hoy)!!,
+        )
+    }.orEmpty()
+    val indice = if (finanzas == null) {
+        null
+    } else {
+        indiceVisible(pantallas.map { TarjetaNav(it.id) }, tarjetaId)
+    }
+    var ordenes by rememberSaveable(stateSaver = OrdenesSaver) { mutableStateOf(emptyMap<String, String>()) }
+    var hojaOrdenar by rememberSaveable { mutableStateOf(false) }
+    val idVisible = pantallas.getOrNull(indice ?: -1)?.id
+    val orden = ordenDe(ordenes, idVisible)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
     ) {
-        NavEncabezado(
-            titulo = detalle?.titulo ?: stringResource(R.string.titulo_tarjeta),
-            onVolver = onVolver,
-        )
+        CabeceraTarjetas()
         val aviso = avisoDeCarga(inicio.carga)
         when {
             aviso != null -> Vacio(aviso)
-            detalle == null -> Vacio(stringResource(R.string.no_encontre_tarjeta))
-            else -> CuerpoDetalle(
-                detalle = detalle,
+            indice == null -> Vacio(stringResource(R.string.no_encontre_tarjeta))
+            else -> CuerpoTarjetas(
+                pantallas = pantallas,
+                indice = indice,
                 pestana = pestana,
-                orden = orden,
-                onPestana = { pestanaNombre = it.name },
+                ordenes = ordenes,
+                onPestana = onPestana,
+                onTarjetaVisible = onTarjetaVisible,
                 onOrdenar = { hojaOrdenar = true },
             )
         }
     }
-    if (hojaOrdenar) {
+    if (hojaOrdenar && idVisible != null) {
         HojaOrdenar(
             elegida = orden,
-            onElegir = {
-                ordenNombre = it.name
+            onElegir = { elegido ->
+                ordenes = ordenes + (idVisible to elegido.name)
                 hojaOrdenar = false
             },
             onCerrar = { hojaOrdenar = false },
         )
     }
+}
+
+private fun ordenDe(ordenes: Map<String, String>, id: String?): OrdenResumen {
+    val nombre = id?.let { ordenes[it] } ?: return OrdenResumen.FechaReciente
+    return runCatching { OrdenResumen.valueOf(nombre) }.getOrDefault(OrdenResumen.FechaReciente)
 }
 
 @Composable
@@ -150,20 +194,85 @@ internal fun ConsumosCicloScreen(
 }
 
 @Composable
-private fun ColumnScope.CuerpoDetalle(
-    detalle: DetalleTarjeta,
-    pestana: Pestana,
-    orden: OrdenResumen,
-    onPestana: (Pestana) -> Unit,
+private fun ColumnScope.CuerpoTarjetas(
+    pantallas: List<TarjetaEnPantalla>,
+    indice: Int,
+    pestana: PestanaTarjeta,
+    ordenes: Map<String, String>,
+    onPestana: (PestanaTarjeta) -> Unit,
+    onTarjetaVisible: (String) -> Unit,
     onOrdenar: () -> Unit,
 ) {
-    val bloques = ordenarResumen(detalle.resumen, orden)
-    ColumnaScroll {
-        HeroTarjeta(detalle)
-        Segmentos(activa = pestana, onElegir = onPestana)
+    val pagerState = rememberPagerState(initialPage = indice, pageCount = { pantallas.size })
+    val indiceActual by rememberUpdatedState(indice)
+    val avisar by rememberUpdatedState(onTarjetaVisible)
+    val ids = pantallas.map { it.id }
+    LaunchedEffect(indice, pantallas.size) {
+        if (indice in pantallas.indices && pagerState.currentPage != indice && !pagerState.isScrollInProgress) {
+            pagerState.scrollToPage(indice)
+        }
+    }
+    LaunchedEffect(pagerState, ids) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { pagina ->
+                val id = ids.getOrNull(pagina) ?: return@collect
+                if (pagina != indiceActual) avisar(id)
+            }
+    }
+    val posicion = pagerState.currentPage + pagerState.currentPageOffsetFraction
+    val haciaAdelante = pagerState.lastScrolledForward
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(bottom = RattiSpace.contentBottom),
+    ) {
+        Spacer(Modifier.height(RattiSpace.sectionGap))
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(110.dp),
+            contentPadding = PaddingValues(horizontal = RattiSpace.screenMargin),
+            pageSpacing = RattiSpace.sectionInner,
+            beyondViewportPageCount = 1,
+            userScrollEnabled = pantallas.size > 1,
+        ) { pagina ->
+            HeroTarjeta(pantallas[pagina].detalle)
+        }
+        Spacer(Modifier.height(RattiSpace.sectionInner))
+        PuntosTarjeta(cantidad = pantallas.size, posicion = posicion, haciaAdelante = haciaAdelante)
+        Spacer(Modifier.height(RattiSpace.sectionGap))
+        Column(
+            modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
+            verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+        ) {
+            Segmentos(activa = pestana, onElegir = onPestana)
+            ListasAlineadas(posicion = posicion, cantidad = pantallas.size) { pagina ->
+                ListaDeTarjeta(
+                    detalle = pantallas[pagina].detalle,
+                    pestana = pestana,
+                    orden = ordenDe(ordenes, pantallas[pagina].id),
+                    onOrdenar = onOrdenar,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListaDeTarjeta(
+    detalle: DetalleTarjeta,
+    pestana: PestanaTarjeta,
+    orden: OrdenResumen,
+    onOrdenar: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner)) {
         when (pestana) {
-            Pestana.Resumen -> ListaResumen(detalle, bloques, onOrdenar)
-            Pestana.Consumos -> {
+            PestanaTarjeta.Resumen -> ListaResumen(detalle, ordenarResumen(detalle.resumen, orden), onOrdenar)
+            PestanaTarjeta.Consumos -> {
                 val consumos = detalle.resumen.filter { it.tipo == TipoItem.Consumo }
                 if (consumos.isEmpty()) {
                     VacioEnLista(stringResource(R.string.sin_consumos_tarjeta))
@@ -171,12 +280,103 @@ private fun ColumnScope.CuerpoDetalle(
                     consumos.forEach { FilaEtiqueta(it) }
                 }
             }
-            Pestana.Cuotas -> if (detalle.cuotas.isEmpty()) {
+            PestanaTarjeta.Cuotas -> if (detalle.cuotas.isEmpty()) {
                 VacioEnLista(stringResource(R.string.sin_cuotas))
             } else {
                 detalle.cuotas.forEach { FilaCuota(it) }
             }
         }
+    }
+}
+
+@Composable
+private fun PuntosTarjeta(cantidad: Int, posicion: Float, haciaAdelante: Boolean) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val unica = cantidad < 2
+        repeat(cantidad) { indice ->
+            val distancia = indice - posicion
+            Box(
+                modifier = Modifier
+                    .size(width = anchoPunto(distancia, cantidad).dp, height = 8.dp)
+                    .clip(if (unica) CircleShape else RoundedCornerShape(4.dp))
+                    .background(RattiColor.Ink.copy(alpha = opacidadPunto(distancia, haciaAdelante))),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListasAlineadas(
+    posicion: Float,
+    cantidad: Int,
+    pagina: @Composable (Int) -> Unit,
+) {
+    SubcomposeLayout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clipToBounds(),
+    ) { constraints ->
+        val ancho = constraints.maxWidth
+        val paso = ancho + 16.dp.roundToPx()
+        val medidos = List(cantidad) { indice ->
+            subcompose(indice) {
+                Box(Modifier.fillMaxWidth()) { pagina(indice) }
+            }.first().measure(constraints.copy(minWidth = ancho, maxWidth = ancho))
+        }
+        if (medidos.isEmpty()) {
+            layout(ancho, 0) {}
+        } else {
+            val base = posicion.toInt().coerceIn(0, cantidad - 1)
+            val fraccion = (posicion - base).coerceIn(0f, 1f)
+            val siguiente = (base + if (fraccion > 0f) 1 else 0).coerceAtMost(cantidad - 1)
+            val alto = lerp(medidos[base].height, medidos[siguiente].height, fraccion)
+            layout(ancho, alto) {
+                medidos.forEachIndexed { indice, placeable ->
+                    placeable.placeRelative(((indice - posicion) * paso).roundToInt(), 0)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CabeceraTarjetas() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(horizontal = RattiSpace.screenMargin),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+        ) {
+            Text(
+                text = stringResource(R.string.tarjetas_titulo),
+                style = RattiType.screenTitle,
+                color = RattiColor.Ink,
+            )
+            Box(
+                modifier = Modifier.size(28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_destello_ahorros),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 26.6296.dp, height = 28.dp),
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = RattiSpace.screenMargin)
+                .height(2.dp)
+                .background(RattiColor.Ink),
+        )
     }
 }
 
@@ -320,6 +520,7 @@ private fun HeroTarjeta(detalle: DetalleTarjeta) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .height(110.dp)
             .clip(RoundedCornerShape(RattiRadius.hero))
             .background(fondo),
     ) {
@@ -387,8 +588,8 @@ private fun HeroTarjeta(detalle: DetalleTarjeta) {
 
 @Composable
 private fun Segmentos(
-    activa: Pestana,
-    onElegir: (Pestana) -> Unit,
+    activa: PestanaTarjeta,
+    onElegir: (PestanaTarjeta) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -399,7 +600,7 @@ private fun Segmentos(
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Pestana.entries.forEach { pestana ->
+        PestanaTarjeta.entries.forEach { pestana ->
             val elegido = pestana == activa
             Box(
                 modifier = Modifier
@@ -419,9 +620,9 @@ private fun Segmentos(
                 Text(
                     text = stringResource(
                         when (pestana) {
-                            Pestana.Resumen -> R.string.pestana_resumen
-                            Pestana.Consumos -> R.string.pestana_consumos
-                            Pestana.Cuotas -> R.string.pestana_cuotas
+                            PestanaTarjeta.Resumen -> R.string.pestana_resumen
+                            PestanaTarjeta.Consumos -> R.string.pestana_consumos
+                            PestanaTarjeta.Cuotas -> R.string.pestana_cuotas
                         },
                     ),
                     style = RattiType.segment,
@@ -830,57 +1031,57 @@ private fun VacioEnLista(texto: String) {
 @Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
 @Composable
 private fun DetalleConsumosPreview() {
-    RattiTheme {
-        Column(Modifier.statusBarsPadding()) {
-            NavEncabezado(titulo = "Visa", onVolver = {})
-            CuerpoDetalle(
-                detalle = ejemploVisa,
-                pestana = Pestana.Resumen,
-                orden = OrdenResumen.FechaReciente,
-                onPestana = {},
-                onOrdenar = {},
-            )
-        }
-    }
+    RattiTheme { VistaPreview(ejemploVisa, PestanaTarjeta.Resumen) }
 }
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
 @Composable
 private fun DetalleCuotasPreview() {
-    RattiTheme {
-        Column(Modifier.statusBarsPadding()) {
-            NavEncabezado(titulo = "Visa", onVolver = {})
-            CuerpoDetalle(
-                detalle = ejemploVisa,
-                pestana = Pestana.Cuotas,
-                orden = OrdenResumen.FechaReciente,
-                onPestana = {},
-                onOrdenar = {},
-            )
-        }
-    }
+    RattiTheme { VistaPreview(ejemploVisa, PestanaTarjeta.Cuotas) }
 }
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
 @Composable
 private fun DetalleVacioPreview() {
     RattiTheme {
-        Column(Modifier.statusBarsPadding()) {
-            NavEncabezado(titulo = "Amex", onVolver = {})
-            CuerpoDetalle(
-                detalle = ejemploVisa.copy(
-                    titulo = "Amex",
-                    pastilla = "AMEX",
-                    color = ColorTarjeta.Naranja,
-                    consumos = emptyList(),
-                    cuotas = emptyList(),
-                    resumen = emptyList(),
-                ),
-                pestana = Pestana.Consumos,
-                orden = OrdenResumen.FechaReciente,
-                onPestana = {},
-                onOrdenar = {},
-            )
+        VistaPreview(
+            ejemploVisa.copy(
+                titulo = "Amex",
+                pastilla = "AMEX",
+                color = ColorTarjeta.Naranja,
+                consumos = emptyList(),
+                cuotas = emptyList(),
+                resumen = emptyList(),
+            ),
+            PestanaTarjeta.Consumos,
+        )
+    }
+}
+
+@Composable
+private fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        CabeceraTarjetas()
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = RattiSpace.contentBottom),
+        ) {
+            Spacer(Modifier.height(RattiSpace.sectionGap))
+            Box(Modifier.padding(horizontal = RattiSpace.screenMargin)) {
+                HeroTarjeta(detalle)
+            }
+            Spacer(Modifier.height(RattiSpace.sectionInner))
+            PuntosTarjeta(cantidad = 2, posicion = 0f, haciaAdelante = false)
+            Spacer(Modifier.height(RattiSpace.sectionGap))
+            Column(
+                modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
+                verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+            ) {
+                Segmentos(activa = pestana, onElegir = {})
+                ListaDeTarjeta(detalle, pestana, OrdenResumen.FechaReciente, onOrdenar = {})
+            }
         }
     }
 }

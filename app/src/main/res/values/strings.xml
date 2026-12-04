@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Ratti</string>
     <string name="tab_inicio">Inicio</string>
+    <string name="tab_tarjetas">Tarjetas</string>
     <string name="tab_ahorros">Ahorros</string>
     <string name="tab_historial">Historial</string>
+    <string name="tarjetas_titulo">TARJETAS</string>
     <string name="inicio_tu_cuenta">TU CUENTA</string>
     <string name="inicio_ciclo_pildora">%1$s · CIERRA EL %2$s</string>
     <string name="inicio_salir_de_ratti">SALIR DE RATTI</string>
