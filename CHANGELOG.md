@@ -1,5 +1,6 @@
 # Changelog
 
+- Proceso de diseño: cada idea es un issue, se explora en el Laboratorio y solo se programa lo que ya está en UX v1.
 - pstack: nunca usa modelos fast; el esfuerzo se elige según la complejidad de la tarea.
 - Los textos del sueldo y el rótulo SIN META siguen el archivo de Figma vigente.
 - Inicio de sesión: bienvenida a pantalla completa, con los estados de Google y la salida desde Tu cuenta.

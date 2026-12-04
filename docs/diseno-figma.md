@@ -1,6 +1,6 @@
 # Ratti — especificación de diseño (Figma UX v1)
 
-Fuente: archivo [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9/Ratti-%E2%80%94-UX-v1) (`fileKey` `ioUTuMmVUtinp0KFdqDQh9`). Las ideas descartadas viven en [Ratti — Ideas](https://www.figma.com/design/6cvz2YK2IvMIhFhmyVIIFM).
+Hay dos archivos. El que implementás es [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9/Ratti-%E2%80%94-UX-v1) (`fileKey` `ioUTuMmVUtinp0KFdqDQh9`): la fuente de verdad, ya validada por Gabriel. Puede ir un paso adelante de la app; esos frames llevan la anotación `Pendiente en la app · #N` hasta que el PR se mergea. El otro es [Ratti — Laboratorio](https://www.figma.com/design/6cvz2YK2IvMIhFhmyVIIFM) (`fileKey` `6cvz2YK2IvMIhFhmyVIIFM`): ahí se exploran las opciones, una página por issue (`#N · título`), con Opciones, Elegido y Descartado. No lo leas para programar. El diseño elegido se copia a UX v1 antes de escribir código. Si al programar falta un estado, un texto o un caso borde, no lo inventes: parás y lo reportás. O entra primero a UX v1, o el código sigue a Figma al 100 %.
 
 Páginas, leídas el 4/12/2026. Foundations `707:455`, Componentes `707:456`, Inicio `707:457`, Tarjeta `707:458`, Historial `707:459`, Ahorros `707:460`, Sobra del sueldo `309:657`, Login `179:657`. El Inicio canónico es `170:512`. No se modificó el archivo. Ante una diferencia entre esta spec y el archivo, manda Figma.
 
