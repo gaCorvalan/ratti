@@ -107,9 +107,9 @@ object RattiRadius {
     val full = 100.dp
 }
 
-/** Geometría de `Moni / TabBar` (`36:298`): 183×67, trazo 1,5, sombra blur 18. */
+/** Geometría de `Moni / TabBar` (`36:298`): 239×67, trazo 1,5, sombra blur 18. */
 object RattiTabMetrics {
-    val width = 183.dp
+    val width = 239.dp
     val height = 67.dp
     val paddingHorizontal = 12.dp
     val paddingVertical = 10.dp

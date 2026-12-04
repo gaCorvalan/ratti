@@ -61,7 +61,14 @@ import com.gacorvalan.ratti.ui.inicio.InicioViewModel
 import com.gacorvalan.ratti.ui.sobra.DetalleSobraSueldoScreen
 import com.gacorvalan.ratti.ui.sobra.sobraSueldoDe
 import com.gacorvalan.ratti.ui.tarjeta.ConsumosCicloScreen
-import com.gacorvalan.ratti.ui.tarjeta.DetalleTarjetaScreen
+import com.gacorvalan.ratti.ui.tarjeta.EstadoTarjetas
+import com.gacorvalan.ratti.ui.tarjeta.PestanaTarjeta
+import com.gacorvalan.ratti.ui.tarjeta.SeccionPrincipal
+import com.gacorvalan.ratti.ui.tarjeta.TarjetasScreen
+import com.gacorvalan.ratti.ui.tarjeta.alCambiarTarjeta
+import com.gacorvalan.ratti.ui.tarjeta.entradaDesdeInicio
+import com.gacorvalan.ratti.ui.tarjeta.entradaDesdeTabBar
+import com.gacorvalan.ratti.ui.tarjeta.seccionTrasAtras
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
@@ -74,8 +81,16 @@ private enum class RattiTab(
     @DrawableRes val iconRes: Int,
 ) {
     Inicio(R.string.tab_inicio, R.drawable.ic_tab_inicio),
+    Tarjetas(R.string.tab_tarjetas, R.drawable.ic_tab_tarjetas),
     Ahorros(R.string.tab_ahorros, R.drawable.ic_tab_ahorros),
     Historial(R.string.tab_historial, R.drawable.ic_tab_historial),
+}
+
+private fun RattiTab.seccion(): SeccionPrincipal = when (this) {
+    RattiTab.Inicio -> SeccionPrincipal.Inicio
+    RattiTab.Tarjetas -> SeccionPrincipal.Tarjetas
+    RattiTab.Ahorros -> SeccionPrincipal.Ahorros
+    RattiTab.Historial -> SeccionPrincipal.Historial
 }
 
 private val TabShape = RoundedCornerShape(RattiRadius.full)
@@ -94,6 +109,14 @@ fun RattiApp() {
     var selectedName by rememberSaveable { mutableStateOf(RattiTab.Inicio.name) }
     val selected = RattiTab.valueOf(selectedName)
     var destino by rememberSaveable { mutableStateOf<String?>(null) }
+    var tarjetaId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pestanaTarjetas by rememberSaveable { mutableStateOf(PestanaTarjeta.Resumen.name) }
+    val pestana = PestanaTarjeta.valueOf(pestanaTarjetas)
+    fun mostrarTarjetas(estado: EstadoTarjetas) {
+        tarjetaId = estado.tarjetaId
+        pestanaTarjetas = estado.pestana.name
+        selectedName = RattiTab.Tarjetas.name
+    }
     val sesion = rememberSesionGoogle()
     val context = LocalContext.current
     val inicio = viewModel { InicioViewModel(PlanillaRepositorio()) }
@@ -107,6 +130,10 @@ fun RattiApp() {
     }
     val detalleAbierto = selected == RattiTab.Inicio && destino != null
     BackHandler(enabled = detalleAbierto) { destino = null }
+    val volverAInicio = seccionTrasAtras(selected.seccion()) == SeccionPrincipal.Inicio
+    BackHandler(enabled = volverAInicio && !detalleAbierto) {
+        selectedName = RattiTab.Inicio.name
+    }
 
     val enLogin = sesion.email == null && !sesion.restaurando
     Box(
@@ -133,7 +160,7 @@ fun RattiApp() {
                 null -> InicioConectado(
                     inicio = inicio,
                     onSalir = sesion.salir,
-                    onTarjeta = { destino = it.id },
+                    onTarjeta = { mostrarTarjetas(entradaDesdeInicio(it.id)) },
                     onVerTodos = { destino = DESTINO_CONSUMOS },
                     onSobraSueldo = { destino = DESTINO_SOBRA_SUELDO },
                 )
@@ -152,12 +179,28 @@ fun RattiApp() {
                         )
                     }
                 }
-                else -> DetalleTarjetaScreen(
-                    tarjetaId = destino.orEmpty(),
-                    onVolver = { destino = null },
-                    inicio = inicio,
-                )
+                else -> {
+                    val idGuardado = destino
+                    LaunchedEffect(idGuardado) {
+                        if (idGuardado != null) mostrarTarjetas(entradaDesdeInicio(idGuardado))
+                        destino = null
+                    }
+                }
             }
+            RattiTab.Tarjetas -> TarjetasScreen(
+                tarjetaId = tarjetaId,
+                pestana = pestana,
+                onPestana = { pestanaTarjetas = it.name },
+                onTarjetaVisible = { id ->
+                    val siguiente = alCambiarTarjeta(
+                        EstadoTarjetas(tarjetaId, pestana),
+                        id,
+                    )
+                    tarjetaId = siguiente.tarjetaId
+                    pestanaTarjetas = siguiente.pestana.name
+                },
+                inicio = inicio,
+            )
             RattiTab.Ahorros -> AhorrosTab(
                 inicio = inicio,
                 email = sesion.email,
@@ -168,9 +211,13 @@ fun RattiApp() {
         }
         RattiTabBar(
             selected = selected,
-            onSelect = {
+            onSelect = { tab ->
                 destino = null
-                selectedName = it.name
+                if (tab == RattiTab.Tarjetas) {
+                    mostrarTarjetas(entradaDesdeTabBar())
+                } else {
+                    selectedName = tab.name
+                }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
