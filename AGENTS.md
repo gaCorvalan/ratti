@@ -17,7 +17,7 @@ Toda tarea no trivial se hace con `/poteto-mode`: elige un playbook y sigue sus 
 
 Los principios de pstack aplican siempre: cambios chicos, probar que anda contra la app real, y arreglar la causa raíz.
 
-En este repo pstack usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`. No cambiar a otros proveedores. No hace falta correr `/setup-pstack` en la máquina local.
+En este repo pstack usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`. No cambiar a otros proveedores. No hace falta correr `/setup-pstack` en la máquina local. Nunca uses modelos fast ni la opción fast: el esfuerzo va según la complejidad (low para texto o docs triviales, medium para cambios chicos de código, high para features normales, xhigh solo para arquitectura o diseño difíciles).
 
 Skills útiles en este repo:
 
