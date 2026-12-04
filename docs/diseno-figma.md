@@ -429,6 +429,30 @@ Diseño aprobado el 29/11/2026. La tarjeta «Ratti / Tarjeta Sobra del sueldo» 
 
 ---
 
+### 6.11 Login — página `179:657`
+
+Pantalla completa, sin tab bar. Fondo Cream. El contenido arranca debajo de la barra de estado del sistema: en Figma mide 44 px y no se dibuja. Padding horizontal 24, superior 32, inferior el máximo entre 40 y el inset de navegación. Gap 16. El bloque de abajo (aviso, botón y pie) queda al fondo.
+
+- Logo `179:664`, 220×86,5.
+- Título Archivo Black 34 / interlineado 1,08: «TU PLATA DEL MES, DE UN VISTAZO.»
+- Bajada DM Sans Medium 16 / 1,4, Ink al 80%.
+- Aviso `179:691`: fondo White, borde Ink de 2, radio 16, padding 16, ícono 28, título DM Sans Bold 13 con tracking 0,52, cuerpo 14 / 1,4 en Ink al 80%. Figma usa DM Sans Regular en el cuerpo. El repo no tiene ese corte, así que se dibuja con Medium.
+- Botón Google `179:674` (normal) y `179:681` (entrando), en el set `179:673`: alto 48, radio full, fondo White, borde 1 `#747775`, G de 20 sin teñir, texto Roboto Medium 14/20 `#1F1F1F`. En Android, Roboto es `FontFamily.SansSerif`. El texto es «Continuar con Google». Entrando cambia a «Entrando…» y suma un arco de 18.
+- Reintentar `179:741`: fondo Cobalt, texto White, DM Sans Bold 15, alto 48, radio full.
+- Pie DM Sans Medium 12 / 1,4, Ink al 60%, centrado.
+
+| Estado | Node | Aviso | Botón |
+|---|---|---|---|
+| Bienvenida | `180:666` | Solo mira, no toca nada | Continuar con Google |
+| Entrando | `180:709` | El mismo | Entrando… |
+| Error | `180:752` | No pudimos entrar | Reintentar |
+| Sin conexión | `180:790` | No hay internet | Reintentar |
+| Cancelado | `180:828` | No entraste todavía | Continuar con Google |
+| Sin permiso | `180:871` | Google no dio el permiso | Continuar con Google |
+| Después de salir | `180:1104` | Cerraste sesión | Continuar con Google |
+
+Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI. No se suma otro splash. Con cuenta guardada se va al esqueleto de Inicio (`170:714`), con tab bar. Tu cuenta `180:914` y la confirmación `180:1004` ya estaban en el Inicio.
+
 ## 7. Inventario de frames
 
 | Pantalla o componente | Node id | Tamaño |
@@ -465,6 +489,17 @@ Diseño aprobado el 29/11/2026. La tarjeta «Ratti / Tarjeta Sobra del sueldo» 
 | Moni / GoalRow | `49:297` | varias alturas (72–106) |
 | Moni / PocketCard | `57:383` | 342×118 o 134 |
 | Movimiento / Café | `27:317` | 342×71 (estudio; no es pantalla) |
+| Login · Bienvenida | `180:666` | 390×844 |
+| Login · Entrando | `180:709` | 390×844 |
+| Login · Error | `180:752` | 390×844 |
+| Login · Sin conexión | `180:790` | 390×844 |
+| Login · Cancelado | `180:828` | 390×844 |
+| Login · Sin permiso | `180:871` | 390×844 |
+| Arranque con sesión | `180:657` | nota, no es una pantalla más |
+| Después de salir | `180:1104` | 390×844 |
+| Logo de acceso | `179:664` | 220×86,5 |
+| Google / Continuar | `179:673` | 342×48 |
+| Login / Aviso | `179:691` | 342 de ancho |
 
 ---
 

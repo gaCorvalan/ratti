@@ -50,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gacorvalan.ratti.R
-import com.gacorvalan.ratti.ui.InicioSesion
 import com.gacorvalan.ratti.ui.inicio.CargaInicio
 import com.gacorvalan.ratti.ui.inicio.InicioViewModel
 import com.gacorvalan.ratti.ui.inicio.pesos
@@ -67,22 +66,16 @@ private val AnchoBarra = 32.dp
 @Composable
 internal fun HistorialScreen(
     inicio: InicioViewModel,
-    errorSesion: String?,
-    ocupado: Boolean,
-    sesionActiva: Boolean,
-    onEntrar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     when (val carga = inicio.carga) {
         CargaInicio.SinSesion -> HistorialAviso(modifier) {
-            if (!sesionActiva) {
-                InicioSesion(
-                    error = errorSesion,
-                    ocupado = ocupado,
-                    onEntrar = onEntrar,
-                )
-            }
+            Text(
+                text = stringResource(R.string.detalle_sin_sesion),
+                style = RattiType.pocketCaption,
+                color = RattiColor.Ink60,
+            )
         }
         CargaInicio.Cargando -> HistorialAviso(modifier) {
             CircularProgressIndicator(
@@ -114,13 +107,6 @@ internal fun HistorialScreen(
                 style = RattiType.link,
                 color = RattiColor.Cobalt,
             )
-            if (!sesionActiva) {
-                InicioSesion(
-                    error = errorSesion,
-                    ocupado = ocupado,
-                    onEntrar = onEntrar,
-                )
-            }
         }
         is CargaInicio.Listo -> HistorialContenido(
             ciclos = ciclosDe(carga.finanzas.historial, carga.finanzas.ciclo.codigo),
