@@ -42,6 +42,9 @@ object RattiColor {
     /** Captions secundarios. `#101013` al 72%. */
     val Ink72 = Color(0xB8101013)
 
+    /** Cuerpo de los avisos de acceso. `#101013` al 80%. */
+    val Ink80 = Color(0xCC101013)
+
     /** Nota de cuenta en Inicio. `#101013` al 60%. */
     val Ink60 = Color(0x99101013)
 
@@ -156,7 +159,6 @@ private fun dm(weight: FontWeight, size: Float, line: Float) = TextStyle(
     letterSpacing = 0.sp,
 )
 
-/** Recetas aplicadas en las pantallas. El tracking es 0 en todas. */
 object RattiType {
     val amountHero = archivo(34f, 36f)
     val sobraAmount = archivo(40f, 44f)
@@ -197,6 +199,12 @@ object RattiType {
     val accountLabel = dm(FontWeight.Bold, 12f, 14f)
     val verTodos = dm(FontWeight.Bold, 12f, 14f)
     val accountNote = dm(FontWeight.Medium, 12f, 17f)
+    val loginTitle = archivo(34f, 36.72f)
+    val loginSubtitle = dm(FontWeight.Medium, 16f, 22.4f)
+    val loginAvisoTitle = dm(FontWeight.Bold, 13f, 16f).copy(letterSpacing = 0.52.sp)
+    val loginAvisoBody = dm(FontWeight.Medium, 14f, 19.6f)
+    val loginFootnote = dm(FontWeight.Medium, 12f, 16.8f)
+    val loginRetry = dm(FontWeight.Bold, 15f, 20f)
     val sheetTitle = archivo(24f, 28f)
     val sheetBody = dm(FontWeight.Medium, 15f, 21f)
     val sheetButton = dm(FontWeight.Bold, 15f, 20f)

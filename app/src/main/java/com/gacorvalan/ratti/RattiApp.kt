@@ -53,6 +53,7 @@ import com.gacorvalan.ratti.auth.rememberSesionGoogle
 import com.gacorvalan.ratti.datos.PlanillaRepositorio
 import com.gacorvalan.ratti.ui.ahorros.AhorrosTab
 import com.gacorvalan.ratti.ui.historial.HistorialScreen
+import com.gacorvalan.ratti.ui.PantallaAcceso
 import com.gacorvalan.ratti.ui.inicio.InicioConectado
 import com.gacorvalan.ratti.ui.inicio.InicioCargandoScreen
 import com.gacorvalan.ratti.ui.inicio.CargaInicio
@@ -107,21 +108,30 @@ fun RattiApp() {
     val detalleAbierto = selected == RattiTab.Inicio && destino != null
     BackHandler(enabled = detalleAbierto) { destino = null }
 
+    val enLogin = sesion.email == null && !sesion.restaurando
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        if (sesion.inicializando) {
+        if (enLogin) {
+            if (sesion.inicializando) {
+                Box(Modifier.fillMaxSize().background(RattiColor.Cream))
+            } else {
+                PantallaAcceso(
+                    aviso = sesion.aviso,
+                    entrando = sesion.ocupado,
+                    onContinuar = sesion.entrar,
+                )
+            }
+            return@Box
+        }
+        if (sesion.restaurando) {
             InicioCargandoScreen()
         } else when (selected) {
             RattiTab.Inicio -> when (destino) {
                 null -> InicioConectado(
                     inicio = inicio,
-                    errorSesion = sesion.error,
-                    ocupado = sesion.ocupado,
-                    sesionActiva = sesion.email != null,
-                    onEntrar = sesion.entrar,
                     onSalir = sesion.salir,
                     onTarjeta = { destino = it.id },
                     onVerTodos = { destino = DESTINO_CONSUMOS },
@@ -154,10 +164,6 @@ fun RattiApp() {
             )
             RattiTab.Historial -> HistorialScreen(
                 inicio = inicio,
-                errorSesion = sesion.error,
-                ocupado = sesion.ocupado,
-                sesionActiva = sesion.email != null,
-                onEntrar = sesion.entrar,
             )
         }
         RattiTabBar(

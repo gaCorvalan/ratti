@@ -3,7 +3,7 @@
 1. **Base** — hecho. Proyecto Android mínimo con Kotlin, Jetpack Compose y Gradle.
 2. **Estilo MONI** — hecho. Primera pasada de colores, tipografía y tab bar. La reemplaza el paso 3.
 3. **Fundaciones de Figma** — hecho. Colores, Archivo Black y DM Sans, radios, sombra y tab bar compacta según Foundations (`37:801`) y TabBar (`36:298`). Spec en `docs/diseno-figma.md`.
-3a. **Entrar con Google** — hecho. Inicio de sesión, permiso de solo lectura y sesión que se recuerda (#4, #16). La pantalla sigue en #17.
+3a. **Entrar con Google** — hecho. Inicio de sesión, permiso de solo lectura y sesión que se recuerda (#4, #16). La pantalla quedó en el 13.
 3b. **Leer la planilla** — hecho. Lista cruda de filas para comprobar que los datos llegan.
 3c. **Entender los datos** — hecho. Ciclo, semáforo neto, tarjetas, movimientos, historial y ahorros. El mes se muestra como "Noviembre, cierra el 26/11".
 4. **Inicio conectado** — hecho. Saldo, semáforo, tarjetas y últimos consumos salen de la planilla.
@@ -15,4 +15,4 @@
 10. **Inicio v2** — hecho. Saldo por estado, esqueleto de carga, saludo y «TU CUENTA» (#22, #24).
 11. **Sobra del sueldo** — hecho. Tarjeta en el Inicio y detalle de las dos cuentas (#23, #25).
 12. **Detalle en tres pestañas** — hecho. Resumen (por defecto), Consumos y Cuotas, con ordenamiento y sin filtros (#26, #27).
-13. **Mejorar el inicio de sesión** — pendiente. Pantalla y experiencia de entrar con Google (#17).
+13. **Mejorar el inicio de sesión** — hecho. Bienvenida a pantalla completa, estados de Google y salir desde Tu cuenta (#17).

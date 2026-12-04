@@ -46,7 +46,6 @@ import com.gacorvalan.ratti.datos.ErrorPlanilla
 import com.gacorvalan.ratti.datos.PlanillaRepositorio
 import com.gacorvalan.ratti.datos.modelo.ErrorModelo
 import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
-import com.gacorvalan.ratti.ui.InicioSesion
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
@@ -146,10 +145,6 @@ internal class InicioViewModel(
 @Composable
 internal fun InicioConectado(
     inicio: InicioViewModel,
-    errorSesion: String?,
-    ocupado: Boolean,
-    sesionActiva: Boolean,
-    onEntrar: () -> Unit,
     onSalir: () -> Unit,
     onTarjeta: (TarjetaInicio) -> Unit,
     onVerTodos: () -> Unit,
@@ -157,29 +152,14 @@ internal fun InicioConectado(
 ) {
     val context = LocalContext.current
     when (val estado = inicio.carga) {
-        CargaInicio.SinSesion -> MarcoSimple {
-            InicioSesion(
-                error = errorSesion,
-                ocupado = ocupado,
-                onEntrar = onEntrar,
-                modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
-            )
-        }
+        CargaInicio.SinSesion,
         CargaInicio.Cargando -> InicioCargandoScreen()
         is CargaInicio.Error -> MarcoSimple {
             MensajeError(
                 mensaje = estado.mensaje,
                 onReintentar = { inicio.refrescar(context) },
-                onSalir = if (sesionActiva) onSalir else null,
+                onSalir = onSalir,
             )
-            if (!sesionActiva) {
-                InicioSesion(
-                    error = errorSesion,
-                    ocupado = ocupado,
-                    onEntrar = onEntrar,
-                    modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
-                )
-            }
         }
         is CargaInicio.Listo -> InicioListo(
             estado = estado,
