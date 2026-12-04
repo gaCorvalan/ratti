@@ -69,14 +69,21 @@ internal fun DetalleSobraSueldoScreen(
                 mostrarPie = false,
             )
             SeccionCuenta(
-                titulo = stringResource(R.string.sobra_seccion_siguiente, vista.mesSiguiente),
+                titulo = rotuloMayusculas(
+                    stringResource(R.string.sobra_seccion_siguiente),
+                    vista.mesSiguiente,
+                ),
                 lineas = vista.lineasActuales,
                 total = vista.sobraSiguiente,
                 resumenPrincipal = true,
                 etiquetaSueldo = stringResource(R.string.sobra_linea_sueldo_mes, vista.mesSiguiente),
             )
             SeccionCuenta(
-                titulo = tituloSueldoAnterior(vista),
+                titulo = tituloSueldoAnterior(
+                    vista,
+                    stringResource(R.string.sobra_seccion_anterior_con_fecha),
+                    stringResource(R.string.sobra_seccion_anterior),
+                ),
                 lineas = vista.lineasCicloCerrado,
                 total = vista.sobraAnterior,
                 resumenPrincipal = false,
@@ -253,17 +260,16 @@ private fun TotalSobra(
     }
 }
 
-@Composable
-private fun tituloSueldoAnterior(vista: SobraSueldoVista): String {
+private fun tituloSueldoAnterior(
+    vista: SobraSueldoVista,
+    conFecha: String,
+    sinFecha: String,
+): String {
     val cobro = vista.fechaCobro
     return if (cobro != null) {
-        stringResource(
-            R.string.sobra_seccion_anterior_con_fecha,
-            fechaCorta(cobro),
-            vista.mesActual,
-        )
+        rotuloMayusculas(conFecha, fechaCorta(cobro), vista.mesActual)
     } else {
-        stringResource(R.string.sobra_seccion_anterior, vista.mesActual)
+        rotuloMayusculas(sinFecha, vista.mesActual, vista.mesActual)
     }
 }
 

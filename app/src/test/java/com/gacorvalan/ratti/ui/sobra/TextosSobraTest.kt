@@ -14,6 +14,31 @@ class TextosSobraTest {
     }
 
     @Test
+    fun losRotulosDeSeccionVanEnMayusculasComoEnFigma() {
+        assertEquals(
+            "SUELDO DE ENERO · SE VA ACTUALIZANDO",
+            rotuloMayusculas(plantilla("sobra_seccion_siguiente"), "enero"),
+        )
+        assertEquals(
+            "SUELDO DEL 03/12 · PARA VIVIR EN DICIEMBRE",
+            rotuloMayusculas(plantilla("sobra_seccion_anterior_con_fecha"), "03/12", "diciembre"),
+        )
+        assertEquals(
+            "SUELDO DE DICIEMBRE · PARA VIVIR EN DICIEMBRE",
+            rotuloMayusculas(plantilla("sobra_seccion_anterior"), "diciembre", "diciembre"),
+        )
+        assertEquals(
+            "SUELDO DE NOVIEMBRE · PARA VIVIR EN DICIEMBRE",
+            rotuloMayusculas(plantilla("sobra_seccion_anterior"), "noviembre", "diciembre"),
+        )
+    }
+
+    @Test
+    fun laLineaDelSueldoVaEnMinuscula() {
+        assertEquals("Sueldo de enero", plantilla("sobra_linea_sueldo_mes").format("enero"))
+    }
+
+    @Test
     fun elTituloConFechaSeparaElDiaDelMes() {
         val plantilla = plantilla("sobra_seccion_anterior_con_fecha")
         val texto = plantilla.format("03/12", "diciembre")

@@ -35,8 +35,6 @@ class SobraSueldoVistaTest {
         assertEquals(EstadoSobraSueldo.Normal, vista.estado)
         assertEquals(1_516_742L, vista.sobraSiguiente)
         assertEquals(703_404L, vista.sobraAnterior)
-        assertEquals("Enero", vista.mesSiguiente)
-        assertEquals("Diciembre", vista.mesActual)
         assertEquals("enero", vista.mesSiguiente)
         assertEquals("diciembre", vista.mesActual)
         assertEquals("21/11", vista.fechaCortaInicio)

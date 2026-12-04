@@ -164,13 +164,11 @@ private fun FilaObjetivo(objetivo: ObjetivoUi) {
                 style = RattiType.rowTitle,
                 color = RattiColor.Ink,
             )
-            Overline(
-                if (objetivo.fondo) {
-                    stringResource(R.string.ahorros_fondo)
-                } else {
-                    stringResource(R.string.ahorros_sin_meta_etiqueta)
-                },
-            )
+            when (rotuloObjetivo(objetivo)) {
+                RotuloObjetivo.Fondo -> Overline(stringResource(R.string.ahorros_fondo))
+                RotuloObjetivo.SinMeta -> Overline(stringResource(R.string.ahorros_sin_meta_etiqueta))
+                null -> Unit
+            }
         }
         Caption(captionObjetivo(objetivo))
     }

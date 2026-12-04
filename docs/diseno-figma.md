@@ -1,7 +1,8 @@
 # Ratti — especificación de diseño (Figma UX v1)
 
-Fuente: archivo [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9/Ratti-%E2%80%94-UX-v1) (`fileKey` `ioUTuMmVUtinp0KFdqDQh9`), página **Screens** (`0:1`).  
-Lectura de solo consulta: Foundations y pantallas existentes el 18/11/2026; Inicio v2 y Tu cuenta el 24/11/2026. No se modificó el archivo. Ante una diferencia entre esta spec y el archivo, manda Figma.
+Fuente: archivo [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9/Ratti-%E2%80%94-UX-v1) (`fileKey` `ioUTuMmVUtinp0KFdqDQh9`). Las ideas descartadas viven en [Ratti — Ideas](https://www.figma.com/design/6cvz2YK2IvMIhFhmyVIIFM).
+
+Páginas, leídas el 4/12/2026. Foundations `707:455`, Componentes `707:456`, Inicio `707:457`, Tarjeta `707:458`, Historial `707:459`, Ahorros `707:460`, Sobra del sueldo `309:657`, Login `179:657`. El Inicio canónico es `170:512`. No se modificó el archivo. Ante una diferencia entre esta spec y el archivo, manda Figma.
 
 **Cómo leer esta spec.** Los tokens que hay que implementar son los de la lámina **Foundations** (`37:801`) y los valores *realmente aplicados* en las pantallas. En el archivo también hay colecciones de variables (violeta/menta/gris) y estilos de texto en Inter: **no están ligados a ningún nodo de las pantallas** y no deben usarse.
 
@@ -229,11 +230,11 @@ Tres variantes: `Active=Inicio` (`36:299`), `Active=Historial` (`36:307`), `Acti
 - Categoría/fecha: DM Sans Medium 11/11,4
 - Importe: DM Sans Bold 17/24, alineado a la derecha
 
-### SegmentedControl — `Moni / SegmentedControl` (`36:321`)
+### SegmentedControl — `Moni / SegmentedControl` (`473:759`, variante de 3)
 
 342×44, radio 18, fondo White, gap 4, padding 4. Variantes `Active=Consumos` y `Active=Cuotas`. Cada segmento 165×36, radio 14. El activo lleva fill Lime. Texto: DM Sans Bold 13/16, Ink.
 
-### CuotaRow — `Moni / CuotaRow` (`36:332`)
+### CuotaRow — `Moni / CuotaRow` (`473:832`)
 
 342×84, vertical, gap 8, padding 12, radio 15, fondo White.
 
@@ -258,6 +259,18 @@ Tres variantes: `Active=Inicio` (`36:299`), `Active=Historial` (`36:307`), `Acti
 
 Ancho 342, radio 24, padding 16, gap 8, fondo White. Overline ExtraBold 11/14; monto Archivo Black 28/32; caption Medium 13/18 (Ink 72%, o Danger dark si hay pérdida). Swatch 12×12 a la izquierda del título. En el listado de Ahorros se ve un chevron a la derecha (vector; no se volcó el path). El de Colchón además tiene track 310×8 con fill Lime.
 
+### Mensaje de error — `722:204`
+
+Texto de error que usan los frames de error de cada página.
+
+### Vacío en lista — `722:208`
+
+Estado vacío de una lista.
+
+### Fila subtotal — `722:210`
+
+Fila de subtotal. El resumen de tarjeta ordenado por tipo es `724:94`.
+
 ---
 
 ## 6. Pantallas
@@ -276,14 +289,14 @@ Frame 390×844, vertical, clip, fondo Cream.
       - Barra de 16 px de alto, riel de 10 px White al 28 %, fill White según lo que queda; marcas Lime de 2×16 px en 15 % y 25 %. Pasado: llena, sin marcas.
       - Pie DM Sans 12/16: “Usaste $X de $tope” y “QUEDA N %”; pasado: “Gastaste $X de $tope” y “N % DEL TOPE”. Montos y porcentajes salen de los datos reales de la planilla.
    3. **Tarjetas** `170:539`: título “TUS TARJETAS” Archivo Black 18/22; carrusel de tiles 252×94, gap 8, padding izquierdo 24. Visa Pink y Amex Tangerine; tocar una abre su detalle.
-   4. **Últimos consumos** `170:558`: título Archivo Black 18/22. “VER TODOS” DM Sans Bold 12/14, chevron Cobalt 16×16 y área de toque de 48 px de alto. Tres TxRow 342×71, gap 8; tocar “VER TODOS” abre el listado actual.
-   5. **Tu cuenta** `180:914`, al final del scroll: título Archivo Black 18/22; botón blanco “SALIR DE RATTI”, ícono 18×18 y área de toque de 48 px. Debajo: “Ratti solo lee la planilla de Finni. No puede cambiar nada.” DM Sans Medium 12, Ink al 60 %. No se muestra el mail.
+   4. **Últimos consumos** `170:558`: título Archivo Black 18/22. “VER TODOS” DM Sans Bold 12/14, chevron Cobalt 16×16 y área de toque de 48 px de alto. El frame del listado es `725:610`. Tres TxRow 342×71, gap 8; tocar “VER TODOS” abre el listado actual.
+   5. **Tu cuenta** `714:625`, al final del scroll: título Archivo Black 18/22; botón blanco “SALIR DE RATTI”, ícono 18×18 y área de toque de 48 px. Debajo: “Ratti solo lee la planilla de Finni. No puede cambiar nada.” DM Sans Medium 12, Ink al 60 %. No se muestra el mail.
 3. Cargando `170:714`: solo durante la primera carga sin datos. Mantiene los títulos de sección y muestra bloques skeleton donde van saludo, ciclo, saldo, tarjetas y consumos. Al refrescar con datos, se mantienen en pantalla y aparece la barra de 3 px de arriba.
 4. TabBar con Inicio activo, superpuesta al contenido; mantiene las medidas comunes.
 
 Confirmar salida: hoja desde abajo `180:1004`, con “¿CERRAR SESIÓN?”, explicación de que habrá que volver a entrar con Google y que la planilla no cambia, botones “Cerrar sesión” y “Quedarme”. El diseño posterior a salir está en `180:1104`.
 
-### 6.2 Detalle Visa — Consumos — `37:298` — `figma/detalle-visa-consumos.png`
+### 6.2 Detalle Visa — Consumos — `476:657` — `figma/detalle-visa-consumos.png`
 
 390×844, vertical, fondo Cream.
 
@@ -407,18 +420,15 @@ NavHeader “Casa”. Una sola card 342×300, White, radio 24, padding 16, gap 8
 NavHeader “Dólares”. Content **gap 8**, padding `8, 24, 88, 24`.
 
 - Card “sin asignar” 342×112, **fondo Lime**, radio 24, padding 16. “DÓLARES · USDC” ExtraBold 11/14. “USDC 400” Archivo Black 28/32. “Sin asignar  ·  listo para una meta” Medium 13/18 Ink 72%. *(ejemplo)*
-- Cinco GoalRow, White, radio 15, padding 12, gap 8, track 318×8 con fill Lime de **0** px (todas en 0%):
-  - Muelas 342×88 — “USD 0  /  ~$3.000.000”
-  - Anteojos 342×88 — “USD 0  /  ~$300.000”
-  - Focus 342×88 — “USD 0  /  ~USD 1.500”
-  - Electrodomésticos 342×106 — “USD 0  /  USD 2.040” + “USD 120/mes · dic-26→abr-28”
-  - Gustos 342×72 — no tiene track; overline “FONDO”; “USD 0  ·  plan ~$30.000/mes”
-  Título Bold 17/22; % o “FONDO” ExtraBold 11/14; caption Medium 13/18 Ink 72%. *(ejemplo)*
-- Nota FX 342×16, padding 0/4: “TC USD $1.570 (oficial venta 09/11).” Medium 11/16, Ink 72%. *(ejemplo)*
+- Cinco GoalRow, White, radio 15, padding 12, gap 8. El componente `49:297` no tiene barra de progreso.
+  - Muelas y Anteojos: “US$0,00 · meta no disponible”, con “SIN META”.
+  - Focus: “US$0,00 · meta US$1.500,00”. Electrodomésticos: “US$0,00 · meta US$2.000,00”. El archivo les pone “SIN META” igual. La app omite el rótulo cuando la meta existe.
+  - Gustos: “US$0,00 · fondo, sin meta”, con “FONDO”.
+- Nota FX: “TC USD $1.500.” Medium 11/16. El frame sin tipo de cambio es `722:869` y dice “Tipo de cambio no disponible.” *(ejemplo)*
 
 TabBar: Ahorros activo.
 
-### 6.10 Sobra del sueldo — Inicio `309:774`, detalle `310:741`
+### 6.10 Sobra del sueldo — Inicio `170:512`, detalle `310:741`
 
 Diseño aprobado el 29/11/2026. La tarjeta «Ratti / Tarjeta Sobra del sueldo» es el componente `309:658`; sus seis variantes se documentan en `311:817`. Va debajo de la tarjeta azul del Inicio, sin agrandarla. Se toca para abrir el detalle.
 
@@ -451,44 +461,66 @@ Pantalla completa, sin tab bar. Fondo Cream. El contenido arranca debajo de la b
 | Sin permiso | `180:871` | Google no dio el permiso | Continuar con Google |
 | Después de salir | `180:1104` | Cerraste sesión | Continuar con Google |
 
-Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI. No se suma otro splash. Con cuenta guardada se va al esqueleto de Inicio (`170:714`), con tab bar. Tu cuenta `180:914` y la confirmación `180:1004` ya estaban en el Inicio.
+Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI. No se suma otro splash. Con cuenta guardada se va al esqueleto de Inicio (`170:714`), con tab bar. Tu cuenta `714:625` y la confirmación `180:1004` ya estaban en el Inicio.
 
 ## 7. Inventario de frames
 
 | Pantalla o componente | Node id | Tamaño |
 |---|---|---|
 | Inicio v2 | `170:512` | 390×844 |
-| Inicio con Sobra del sueldo | `309:774` | composición |
+| Inicio — VER TODOS | `725:610` | listado |
+| Inicio — leyendo | `725:810` | 390×844 |
+| Inicio — sin sesión | `725:877` | 390×844 |
+| Inicio — vacío | `725:461` | 390×844 |
+| Inicio — error | `725:94` | 390×844 |
+| Inicio — aviso al actualizar | `725:313` | 390×844 |
 | Sobra del sueldo · Detalle | `310:741` | 390×844 |
 | Ratti / Tarjeta Sobra del sueldo | `309:658` | seis estados |
 | Estados de Sobra del sueldo | `311:817` | lámina |
 | Inicio — pasado del tope | `170:613` | 390×844 |
 | Inicio — cargando | `170:714` | 390×844 |
-| Inicio — tu cuenta | `180:914` | sección |
+| Inicio — tu cuenta | `714:625` | sección |
 | Cerrar sesión — confirmación | `180:1004` | hoja |
 | Moni / Tarjeta de saldo v2 | `169:512` | cuatro estados |
-| Detalle Visa — Consumos | `37:298` | 390×844 |
-| Detalle Visa — Cuotas | `37:412` | 390×844 |
+| Tarjeta — Resumen | `476:707` | 390×844 |
+| Tarjeta — Resumen ordenado por tipo | `724:94` | 390×844 |
+| Tarjeta — Consumos | `476:657` | 390×844 |
+| Tarjeta — Cuotas | `476:683` | 390×844 |
+| Tarjeta — leyendo | `724:635` | 390×844 |
+| Tarjeta — sin sesión | `724:702` | 390×844 |
+| Tarjeta — error | `724:769` | 390×844 |
 | Historial | `37:508` | 390×844 |
 | Historial — Noviembre | `37:594` | 390×844 |
 | Ahorros | `51:297` | 390×844 |
 | Ahorros — Colchón | `57:419` | 390×844 |
 | Ahorros — Casa | `57:457` | 390×844 |
 | Ahorros — Dólares | `57:493` | 390×844 |
+| Ahorros — Dólares sin tipo de cambio | `722:869` | 390×844 |
+| Ahorros — leyendo | `722:454` | 390×844 |
+| Ahorros — sin sesión | `722:376` | 390×844 |
+| Ahorros — error | `722:533` | 390×844 |
+| Ahorros — aviso al actualizar | `722:612` | 390×844 |
+| Ahorros — sin datos | `722:689` | 390×844 |
+| Historial — leyendo | `723:302` | 390×844 |
+| Historial — sin sesión | `723:382` | 390×844 |
+| Historial — vacío | `723:94` | 390×844 |
+| Historial — error | `723:461` | 390×844 |
 | Foundations | `37:801` | 780×1510 |
 | Moni / TabBar | `36:298` | set 613×99; variante 183×67 |
 | Moni / CardTile | `26:264` | variante 252×94 |
 | Moni / TxRow | `26:279` | variante 342×71 |
 | Moni / NavHeader | `36:315` | 390×52 |
 | Moni / StatusBar | `36:375` | 390×44 |
-| Moni / SegmentedControl | `36:321` | variante 342×44 |
-| Moni / CuotaRow | `36:332` | 342×84 |
+| Moni / SegmentedControl | `473:759` | variante de 3, 342×44 |
+| Moni / CuotaRow | `473:832` | 342×84 |
 | Moni / MonthRow | `36:358` | 342×44 |
 | Moni / CategoryRow | `36:351` | 342×44 |
 | Moni / ChartBar | `36:371` | 32×(variable) dentro de 144×120 |
-| Moni / GoalRow | `49:297` | varias alturas (72–106) |
+| Moni / GoalRow | `49:297` | varias alturas |
 | Moni / PocketCard | `57:383` | 342×118 o 134 |
-| Movimiento / Café | `27:317` | 342×71 (estudio; no es pantalla) |
+| Mensaje de error | `722:204` | componente |
+| Vacío en lista | `722:208` | componente |
+| Fila subtotal | `722:210` | componente |
 | Login · Bienvenida | `180:666` | 390×844 |
 | Login · Entrando | `180:709` | 390×844 |
 | Login · Error | `180:752` | 390×844 |
@@ -505,7 +537,7 @@ Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI
 
 ## 8. Límites de esta lectura
 
-Relecturas de solo consulta el 18 y el 24 de noviembre de 2026. No se modificó el archivo.
+Relecturas de solo consulta el 18 y el 24 de noviembre de 2026, y de las páginas el 4 de diciembre de 2026. No se modificó el archivo.
 
 - `get_metadata` y `get_screenshot` de Foundations (`37:801`): cada swatch se llama con su hex (`#f8f4eb`, `#101013`, `#2c3cfa`, `#ff6fba`, `#dfff42`, `#ff9c50`, `#72e6ec`, `#ffffff`, `#e0243a`).
 - `get_variable_defs` en Foundations (`37:801`) y en TabBar (`36:298`) devolvió `{}`. No hay variables ligadas a esos nodos.
