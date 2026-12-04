@@ -1,6 +1,6 @@
 # Changelog
 
-- Tarjetas: pestaña propia en la barra, y se pasa de una a otra deslizando la tarjeta de arriba.
+- Tarjetas: pestaña propia en la barra. Abre la primera de la planilla y se pasa a otra deslizando la de arriba.
 - Proceso de diseño: cada idea es un issue, se explora en el Laboratorio y solo se programa lo que ya está en UX v1.
 - pstack: nunca usa modelos fast; el esfuerzo se elige según la complejidad de la tarea.
 - Los textos del sueldo y el rótulo SIN META siguen el archivo de Figma vigente.

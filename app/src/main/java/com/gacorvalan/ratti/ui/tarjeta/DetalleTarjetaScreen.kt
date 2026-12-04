@@ -113,7 +113,7 @@ internal fun TarjetasScreen(
     val indice = if (finanzas == null) {
         null
     } else {
-        indiceVisible(pantallas.map { TarjetaNav(it.id, it.marca) }, tarjetaId)
+        indiceVisible(pantallas.map { TarjetaNav(it.id) }, tarjetaId)
     }
     var ordenes by rememberSaveable(stateSaver = OrdenesSaver) { mutableStateOf(emptyMap<String, String>()) }
     var hojaOrdenar by rememberSaveable { mutableStateOf(false) }
@@ -221,6 +221,7 @@ private fun ColumnScope.CuerpoTarjetas(
             }
     }
     val posicion = pagerState.currentPage + pagerState.currentPageOffsetFraction
+    val haciaAdelante = pagerState.lastScrolledForward
     Column(
         modifier = Modifier
             .weight(1f)
@@ -242,7 +243,7 @@ private fun ColumnScope.CuerpoTarjetas(
             HeroTarjeta(pantallas[pagina].detalle)
         }
         Spacer(Modifier.height(RattiSpace.sectionInner))
-        PuntosTarjeta(cantidad = pantallas.size, posicion = posicion)
+        PuntosTarjeta(cantidad = pantallas.size, posicion = posicion, haciaAdelante = haciaAdelante)
         Spacer(Modifier.height(RattiSpace.sectionGap))
         Column(
             modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),
@@ -289,7 +290,7 @@ private fun ListaDeTarjeta(
 }
 
 @Composable
-private fun PuntosTarjeta(cantidad: Int, posicion: Float) {
+private fun PuntosTarjeta(cantidad: Int, posicion: Float, haciaAdelante: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -301,7 +302,7 @@ private fun PuntosTarjeta(cantidad: Int, posicion: Float) {
                 modifier = Modifier
                     .size(width = anchoPunto(distancia).dp, height = 8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(RattiColor.Ink.copy(alpha = opacidadPunto(distancia))),
+                    .background(RattiColor.Ink.copy(alpha = opacidadPunto(distancia, haciaAdelante))),
             )
         }
     }
@@ -1071,7 +1072,7 @@ private fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
                 HeroTarjeta(detalle)
             }
             Spacer(Modifier.height(RattiSpace.sectionInner))
-            PuntosTarjeta(cantidad = 2, posicion = 0f)
+            PuntosTarjeta(cantidad = 2, posicion = 0f, haciaAdelante = false)
             Spacer(Modifier.height(RattiSpace.sectionGap))
             Column(
                 modifier = Modifier.padding(horizontal = RattiSpace.screenMargin),

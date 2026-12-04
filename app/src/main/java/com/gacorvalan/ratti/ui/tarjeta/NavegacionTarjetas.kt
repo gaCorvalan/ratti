@@ -4,7 +4,7 @@ import kotlin.math.abs
 
 /**
  * Dónde está la pestaña Tarjetas.
- * [tarjetaId] nulo significa la Visa (o la primera, si no hay Visa).
+ * [tarjetaId] nulo significa la primera tarjeta, en el orden de la planilla.
  * La pestaña no se ata a la tarjeta: deslizar cambia el id y deja [pestana].
  */
 internal data class EstadoTarjetas(
@@ -16,10 +16,9 @@ internal enum class PestanaTarjeta { Resumen, Consumos, Cuotas }
 
 internal data class TarjetaNav(
     val id: String,
-    val marca: String,
 )
 
-/** Entrar desde la tab bar. Siempre Visa y Resumen. No recuerda la última. */
+/** Entrar desde la tab bar. Siempre la primera tarjeta y Resumen. No recuerda la última. */
 internal fun entradaDesdeTabBar(): EstadoTarjetas =
     EstadoTarjetas(tarjetaId = null, pestana = PestanaTarjeta.Resumen)
 
@@ -41,8 +40,7 @@ internal fun indiceVisible(tarjetas: List<TarjetaNav>, elegidaId: String?): Int?
         val indice = tarjetas.indexOfFirst { it.id == elegidaId }
         return indice.takeIf { it >= 0 }
     }
-    val visa = tarjetas.indexOfFirst { it.marca.equals("Visa", ignoreCase = true) }
-    return if (visa >= 0) visa else 0
+    return 0
 }
 
 internal enum class SeccionPrincipal { Inicio, Tarjetas, Ahorros, Historial }
@@ -57,8 +55,17 @@ internal fun anchoPunto(distanciaPaginas: Float): Float {
     return 8f + 12f * peso
 }
 
-/** Opacidad del punto. Activo 1, inactivo 0,3. A mitad de camino, 0,65. */
-internal fun opacidadPunto(distanciaPaginas: Float): Float {
+/**
+ * Opacidad del punto. Activo 1, inactivo 0,3.
+ * A mitad del desliz el que se va queda en 0,65 y el que entra en 0,50 (Figma 746:1710).
+ * [haciaAdelante] es el sentido del dedo: el punto que entra es el que está de ese lado.
+ * Entre las tres paradas de Figma (0,3 quieto, 0,5 a mitad, 1 al llegar) la opacidad del que entra es lineal.
+ */
+internal fun opacidadPunto(distanciaPaginas: Float, haciaAdelante: Boolean): Float {
     val peso = (1f - abs(distanciaPaginas)).coerceIn(0f, 1f)
-    return 0.3f + 0.7f * peso
+    val seVa = 0.3f + 0.7f * peso
+    val entra = distanciaPaginas != 0f &&
+        if (haciaAdelante) distanciaPaginas > 0f else distanciaPaginas < 0f
+    if (!entra) return seVa
+    return if (peso <= 0.5f) 0.3f + 0.4f * peso else peso
 }

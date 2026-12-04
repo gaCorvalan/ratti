@@ -6,33 +6,33 @@ import org.junit.Test
 
 class NavegacionTarjetasTest {
     private val tarjetas = listOf(
-        TarjetaNav("0-Amex", "Amex"),
-        TarjetaNav("1-Visa", "Visa"),
+        TarjetaNav("0-Amex"),
+        TarjetaNav("1-Visa"),
     )
 
     @Test
-    fun entrarDesdeLaTabBarAbreVisaEnResumen() {
+    fun entrarDesdeLaTabBarAbreLaPrimeraEnResumen() {
         val estado = entradaDesdeTabBar()
 
         assertNull(estado.tarjetaId)
         assertEquals(PestanaTarjeta.Resumen, estado.pestana)
-        assertEquals(1, indiceVisible(tarjetas, estado.tarjetaId))
+        assertEquals(0, indiceVisible(tarjetas, estado.tarjetaId))
     }
 
     @Test
     fun volverAEntrarDesdeLaTabBarNoRecuerdaLaUltima() {
-        val enCuotasDeAmex = alCambiarTarjeta(
+        val enCuotasDeVisa = alCambiarTarjeta(
             entradaDesdeTabBar().copy(pestana = PestanaTarjeta.Cuotas),
-            "0-Amex",
+            "1-Visa",
         )
 
         val deNuevo = entradaDesdeTabBar()
 
-        assertEquals("0-Amex", enCuotasDeAmex.tarjetaId)
-        assertEquals(PestanaTarjeta.Cuotas, enCuotasDeAmex.pestana)
+        assertEquals("1-Visa", enCuotasDeVisa.tarjetaId)
+        assertEquals(PestanaTarjeta.Cuotas, enCuotasDeVisa.pestana)
         assertNull(deNuevo.tarjetaId)
         assertEquals(PestanaTarjeta.Resumen, deNuevo.pestana)
-        assertEquals(1, indiceVisible(tarjetas, deNuevo.tarjetaId))
+        assertEquals(0, indiceVisible(tarjetas, deNuevo.tarjetaId))
     }
 
     @Test
@@ -61,8 +61,8 @@ class NavegacionTarjetasTest {
     }
 
     @Test
-    fun sinVisaLaTabBarAbreLaPrimera() {
-        val soloAmex = listOf(TarjetaNav("0-Amex", "Amex"))
+    fun unaSolaTarjetaAbreEsa() {
+        val soloAmex = listOf(TarjetaNav("0-Amex"))
 
         assertEquals(0, indiceVisible(soloAmex, entradaDesdeTabBar().tarjetaId))
     }
@@ -80,8 +80,11 @@ class NavegacionTarjetasTest {
         assertEquals(20f, anchoPunto(0f), 0.01f)
         assertEquals(8f, anchoPunto(1f), 0.01f)
         assertEquals(14f, anchoPunto(0.5f), 0.01f)
-        assertEquals(1f, opacidadPunto(0f), 0.01f)
-        assertEquals(0.3f, opacidadPunto(1f), 0.01f)
-        assertEquals(0.65f, opacidadPunto(0.5f), 0.01f)
+        assertEquals(1f, opacidadPunto(0f, haciaAdelante = true), 0.01f)
+        assertEquals(0.3f, opacidadPunto(1f, haciaAdelante = true), 0.01f)
+        assertEquals(0.65f, opacidadPunto(-0.5f, haciaAdelante = true), 0.01f)
+        assertEquals(0.5f, opacidadPunto(0.5f, haciaAdelante = true), 0.01f)
+        assertEquals(0.5f, opacidadPunto(-0.5f, haciaAdelante = false), 0.01f)
+        assertEquals(0.65f, opacidadPunto(0.5f, haciaAdelante = false), 0.01f)
     }
 }

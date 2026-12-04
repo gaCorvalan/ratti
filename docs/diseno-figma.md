@@ -298,7 +298,7 @@ Confirmar salida: hoja desde abajo `180:1004`, con “¿CERRAR SESIÓN?”, expl
 
 ### 6.2 Tarjetas — `476:707`
 
-`476:657` no se programa. La pestaña usa el encabezado de Ahorros: «TARJETAS» Archivo Black 28/32, destello lima de 28 y regla de 2 px. El hero (`745:3466`, 342×110, radio 22) es un carrusel: margen 24, separación 8, la vecina asoma 16 px. Los puntos (`745:3473`) quedan 8 px debajo, centrados, gap 6. El activo mide 20×8 en Ink. El inactivo mide 8×8 en Ink al 30 %. El desliz es solo sobre el hero. Resumen, Consumos y Cuotas no se mueven, y la pestaña activa se mantiene al cambiar de tarjeta. Carga, sin sesión, error y tarjeta no encontrada (`724:635`, `724:702`, `724:769`, `724:836`) muestran el encabezado y un texto DM Sans Medium 13/18, sin hero.
+`476:657` no se programa. La pestaña usa el encabezado de Ahorros: «TARJETAS» Archivo Black 28/32, destello lima de 28 y regla de 2 px. El hero (`745:3466`, 342×110, radio 22) es un carrusel: margen 24, separación 8, la vecina asoma 16 px. Los puntos (`745:3473`) quedan 8 px debajo, centrados, gap 6. El activo mide 20×8 en Ink. El inactivo mide 8×8 en Ink al 30 %. A mitad del desliz (`746:1710`) los dos miden 14×8: el que se va al 65 % y el que entra al 50 %. Entrar por la tab bar abre la primera tarjeta de la planilla, en Resumen. El desliz es solo sobre el hero. Resumen, Consumos y Cuotas no se mueven, y la pestaña activa se mantiene al cambiar de tarjeta. Carga, sin sesión, error y tarjeta no encontrada (`724:635`, `724:702`, `724:769`, `724:836`) muestran el encabezado y un texto DM Sans Medium 13/18, sin hero.
 
 El cuerpo (filas, cuotas, ordenar y vacíos) sigue `476:707`, `476:683`, `496:1134`, `724:94`, `724:379`, `724:466` y `724:533`.
 
