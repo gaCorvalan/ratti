@@ -1,5 +1,6 @@
 # Changelog
 
+- pstack: nunca usa modelos fast; el esfuerzo se elige según la complejidad de la tarea.
 - Los textos del sueldo y el rótulo SIN META siguen el archivo de Figma vigente.
 - Inicio de sesión: bienvenida a pantalla completa, con los estados de Google y la salida desde Tu cuenta.
 - pstack: usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`.

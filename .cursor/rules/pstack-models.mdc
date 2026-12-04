@@ -7,12 +7,13 @@ alwaysApply: true
 # defaults: 3
 # budget: large (xhigh)
 # En este repo todos los roles son Grok. El juez cruzado de arena solo corre un modelo de otro proveedor que el del chat. Como todo el pool es del mismo proveedor, no va a poder ser de otro proveedor.
+# Never use 'fast' models or the fast option; choose reasoning effort according to the task's complexity (low for trivial text or docs, medium for small code changes, high for normal features, xhigh only for hard architecture or design).
 feature, refactoring: grok-4.7-xhigh
 bug-fix: grok-4.7-xhigh
 perf-issue: grok-4.7-xhigh
 hillclimb: grok-4.7-xhigh
 judgment and prose: grok-4.7-xhigh
-arena runners: grok-4.7-high, grok-4.7-high-fast, cursor-grok-4.6-high
+arena runners: grok-4.7-high, grok-4.7-medium, cursor-grok-4.6-high
 arena cross-judge pool: grok-4.7-high, cursor-grok-4.6-high
 swarm workers: grok-4.7-high
-interrogate reviewers: grok-4.7-high, grok-4.7-high-fast, cursor-grok-4.6-high
+interrogate reviewers: grok-4.7-high, grok-4.7-xhigh, cursor-grok-4.6-medium
