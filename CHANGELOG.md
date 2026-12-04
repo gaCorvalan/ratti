@@ -1,5 +1,6 @@
 # Changelog
 
+- pstack: usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`.
 - Roadmap al día con lo que ya está en main, y pstack queda como la forma de trabajar.
 - Detalle de tarjeta: Resumen, Consumos y Cuotas; el día de débito entra en el ciclo y se ordena sin filtros.
 - Sobra del sueldo: la cuenta usa tu parte de la casa, las tarjetas del ciclo cerrado y el efectivo de este ciclo.

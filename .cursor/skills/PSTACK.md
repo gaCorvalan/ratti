@@ -14,6 +14,8 @@ El README del plugin y la guía quedaron en [`.cursor/README.md`](../README.md) 
 
 `/setup-pstack` está copiada con el resto, pero no configura este repo. Escribe una regla personal en `~/.cursor/rules/pstack-models.mdc`: los modelos y el presupuesto de razonamiento de quien la corre. No la uses para cambiar Ratti.
 
+En este repo pstack usa solo modelos Grok, según `.cursor/rules/pstack-models.mdc`. No cambiar a otros proveedores. No hace falta correr `/setup-pstack` en la máquina local.
+
 ## Benny
 
 `automations/benny` también vino con el plugin y queda dormido. No es una skill de la app y no hay que activarlo para trabajar en Ratti.
