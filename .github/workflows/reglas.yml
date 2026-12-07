@@ -1,0 +1,33 @@
+name: reglas
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pruebas de privacidad
+        run: python3 scripts/chequeos/test_privacidad.py
+
+      - name: Modelos sin fast
+        run: python3 scripts/chequeos/modelos.py
+
+      - name: La planilla no entra al repo
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/chequeos/planilla.py
+
+      - name: El PR no lleva mail ni montos
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/chequeos/privacidad.py

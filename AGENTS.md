@@ -39,3 +39,11 @@ Skills útiles en este repo:
 - `/interrogate` — hace que otros modelos intenten romper el cambio; solo cuenta lo que se puede reproducir.
 
 Siguen valiendo las convenciones de arriba: Figma manda sobre el diseño, la planilla es solo lectura, y la app no se publica en tiendas. De dónde salió pstack y cómo actualizarlo: `.cursor/skills/PSTACK.md`.
+
+## Regla → qué la hace cumplir
+
+| Regla | Qué la hace cumplir |
+| --- | --- |
+| Sin modelos fast ni un slug que termine en `-fast` | `scripts/chequeos/modelos.py` en `.github/workflows/reglas.yml` |
+| `docs/planilla-estructura.md` no entra al repo | `scripts/chequeos/planilla.py` en el mismo workflow, y la línea en `.gitignore` |
+| El título y el cuerpo del PR no llevan un mail ni un monto en pesos | `scripts/chequeos/privacidad.py` en el mismo workflow. Un monto ficticio pasa si la misma línea dice EJEMPLO |
