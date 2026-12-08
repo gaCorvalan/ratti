@@ -1059,7 +1059,7 @@ private fun DetalleVacioPreview() {
 }
 
 @Composable
-private fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
+internal fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         CabeceraTarjetas()
         Column(
@@ -1086,7 +1086,7 @@ private fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
     }
 }
 
-private val ejemploVisa = DetalleTarjeta(
+internal val ejemploVisa = DetalleTarjeta(
     titulo = "Visa",
     pastilla = "VISA",
     total = 153_720L,

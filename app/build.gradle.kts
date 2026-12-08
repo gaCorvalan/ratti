@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -65,6 +66,27 @@ android {
     lint {
         baseline = file("lint-baseline.xml")
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    systemProperty(
+        "ratti.capturas.dir",
+        rootProject.layout.projectDirectory.dir("verify-output").asFile.absolutePath,
+    )
+    if (providers.gradleProperty("ratti.capturas").orNull == "true") {
+        systemProperty("roborazzi.test.record", "true")
+        outputs.dir(rootProject.layout.projectDirectory.dir("verify-output"))
+    } else {
+        filter {
+            excludeTestsMatching("com.gacorvalan.ratti.verify.CapturasPantallasTest")
+        }
+    }
 }
 
 dependencies {
@@ -81,5 +103,10 @@ dependencies {
     implementation(libs.google.identity.googleid)
     implementation(libs.play.services.auth)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
 }
