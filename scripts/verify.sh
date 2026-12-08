@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Un solo chequeo de Ratti. Corré esto antes de dar un cambio por listo.
-# Flags: --skip-screens | --only tests|lint|build|screens
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -169,7 +167,7 @@ paso_jdk() {
 asegurar_gitignore() {
   local planilla="docs/planilla-estructura.md"
   if [[ ! -f .gitignore ]] || ! grep -qxF "$planilla" .gitignore; then
-    printf '\n# Estructura real de la planilla. Nunca se commitea.\n%s\n' "$planilla" >> .gitignore
+    printf '\n%s\n' "$planilla" >> .gitignore
   fi
 }
 

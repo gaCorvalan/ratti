@@ -35,8 +35,5 @@ google-services.json
 # Android Profiling
 *.hprof
 
-# Salida local de scripts/verify.sh
 verify-output/
-
-# Estructura real de la planilla. Nunca se commitea.
 docs/planilla-estructura.md

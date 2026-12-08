@@ -5,7 +5,7 @@ description: Antes de dar un cambio de Ratti por listo, corré scripts/verify.sh
 
 # Verificar Ratti
 
-Corré `scripts/verify.sh` desde la raíz del repo antes de reportar cualquier cambio como listo. Que compile no alcanza.
+Corré `scripts/verify.sh` desde la raíz del repo antes de reportar cualquier cambio como listo.
 
 El script imprime un resumen. Cada paso dice `PASS`, `FAIL` o `SKIP`. El proceso termina con código 0 solo si no hay ningún `FAIL`. Si hay un `FAIL`, el mensaje de ese paso dice cómo arreglarlo. Pegá el resumen completo en el PR.
 
