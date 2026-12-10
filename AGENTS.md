@@ -6,6 +6,7 @@ Ratti es una app Android **solo para mirar** las finanzas de Gabriel. Lee la pla
 
 - PRs chicos.
 - El PR tiene que tener el CI en verde antes de pedir revisión.
+- Antes de pedir revisión, corré `scripts/verify.sh` y pegá el resumen en el PR. Si el cambio es visual, pegá también las capturas de `verify-output/`.
 - Una línea por PR en `CHANGELOG.md`.
 - Textos de UI en español rioplatense.
 - El "mes" es el ciclo de tarjeta y se muestra como "Noviembre, cierra el 26/11", nunca AAAA-MM.
@@ -34,6 +35,7 @@ En este repo pstack usa solo modelos Grok, según `.cursor/rules/pstack-models.m
 
 Skills útiles en este repo:
 
+- `/verify` — corre `scripts/verify.sh` antes de dar un cambio por listo.
 - `/how` — explica cómo funciona una parte del código antes de tocarla.
 - `/blast-radius` — dice qué más se puede romper con un cambio chico, y lo prueba corriendo código.
 - `/create-verification-skill` — arma una forma de manejar la app de verdad y demostrar que un cambio anda.

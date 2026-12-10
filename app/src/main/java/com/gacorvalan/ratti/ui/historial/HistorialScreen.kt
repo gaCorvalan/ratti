@@ -139,7 +139,7 @@ private fun HistorialAviso(
 }
 
 @Composable
-private fun HistorialContenido(
+internal fun HistorialContenido(
     ciclos: List<CicloHistorial>,
     modifier: Modifier = Modifier,
 ) {

@@ -83,7 +83,7 @@ internal fun InicioScreen(
 }
 
 @Composable
-private fun ContenidoInicio(
+internal fun ContenidoInicio(
     estado: EstadoInicio,
     modifier: Modifier,
     onTarjeta: (TarjetaInicio) -> Unit,

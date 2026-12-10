@@ -34,3 +34,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+verify-output/
+docs/planilla-estructura.md
