@@ -1,0 +1,29 @@
+name: Ciclo
+
+on:
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - closed
+
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+
+concurrency:
+  group: ciclo-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  etiquetas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mover etiquetas del issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: ./scripts/ciclo.sh --pr ${{ github.event.pull_request.number }}
