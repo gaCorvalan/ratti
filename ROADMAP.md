@@ -18,3 +18,4 @@
 13. **Mejorar el inicio de sesión** — hecho. Bienvenida a pantalla completa, estados de Google y salir desde Tu cuenta (#17).
 14. **Tarjetas accesibles** — hecho. Pestaña propia y deslizar la tarjeta de arriba (#34).
 15. **Plegar por tipo en Tarjetas** — hecho. En Resumen, ordenar por Tipo agrupa con encabezado, cantidad y subtotal, y se pliega al toque (#41).
+16. **En el celu** — el tag `v*` publica el APK firmado y Obtainium lo instala. Falta que Gabriel cargue la clave y los secrets. Guía en `docs/releases.md`.

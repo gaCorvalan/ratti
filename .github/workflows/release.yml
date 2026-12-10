@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión sin la v, solo si esta corrida no es un tag. Ejemplo: 0.2.0"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Armar APK firmado
+        id: apk
+        env:
+          RATTI_KEYSTORE_BASE64: ${{ secrets.RATTI_KEYSTORE_BASE64 }}
+          RATTI_KEYSTORE_PASSWORD: ${{ secrets.RATTI_KEYSTORE_PASSWORD }}
+          RATTI_KEY_ALIAS: ${{ secrets.RATTI_KEY_ALIAS }}
+          RATTI_KEY_PASSWORD: ${{ secrets.RATTI_KEY_PASSWORD }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          RATTI_VERSION_INPUT: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.version || '' }}
+        run: ./scripts/armar-release.sh
+
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NAME: ${{ steps.apk.outputs.name }}
+          CODE: ${{ steps.apk.outputs.code }}
+          APK: ${{ steps.apk.outputs.apk }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NAME" || -z "$APK" || -z "$CODE" ]]; then
+            echo "El script no informó versión, versionCode o APK." >&2
+            exit 1
+          fi
+          tag="v${NAME}"
+          notes="APK firmado de Ratti ${NAME} (versionCode ${CODE}). Obtainium lo instala en el celular."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$APK" --clobber
+          else
+            gh release create "$tag" "$APK" --title "$tag" --notes "$notes"
+          fi
