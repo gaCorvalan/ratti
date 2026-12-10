@@ -43,6 +43,49 @@ class OrdenResumenTest {
         categoria = "Super",
     )
     private val items = listOf(luz, serie, silla, almacen)
+    private val gruposDeEjemplo = listOf(
+        item(
+            id = "fijo-viejo",
+            titulo = "Fijo viejo ejemplo",
+            monto = 10_000,
+            tipo = TipoItem.Fijo,
+            fecha = LocalDate.of(2026, 11, 1),
+            categoria = "Casa/hogar",
+        ),
+        item(
+            id = "fijo-reciente",
+            titulo = "Fijo reciente ejemplo",
+            monto = 200_000,
+            tipo = TipoItem.Fijo,
+            fecha = LocalDate.of(2026, 12, 20),
+            categoria = "Casa/hogar",
+        ),
+        item(
+            id = "suscripcion",
+            titulo = "Suscripcion ejemplo",
+            monto = 103_000,
+            tipo = TipoItem.Suscripcion,
+            fecha = LocalDate.of(2026, 12, 1),
+            categoria = "Suscripciones",
+        ),
+        item(
+            id = "cuota",
+            titulo = "Cuota ejemplo",
+            monto = 96_000,
+            tipo = TipoItem.Cuota,
+            fecha = LocalDate.of(2026, 12, 13),
+            categoria = "Casa/hogar",
+            avance = "3 de 6",
+        ),
+        item(
+            id = "consumo",
+            titulo = "Consumo ejemplo",
+            monto = 25_000,
+            tipo = TipoItem.Consumo,
+            fecha = LocalDate.of(2026, 11, 27),
+            categoria = "Super",
+        ),
+    )
 
     @Test
     fun laFechaRecienteQuedaArribaYLaViejaAbajo() {
@@ -87,6 +130,7 @@ class OrdenResumenTest {
             subtotales.map { it.tipo },
         )
         assertEquals(listOf(40L, 10L, 150L, 100L), subtotales.map { it.monto })
+        assertEquals(listOf(1, 1, 1, 1), subtotales.map { it.cantidad })
         assertEquals(300L, subtotales.sumOf { it.monto })
         assertEquals(
             listOf("Luz ejemplo", "Serie ejemplo", "Silla ejemplo", "Almacen ejemplo"),
@@ -98,6 +142,70 @@ class OrdenResumenTest {
                 .sumOf { it.item.monto }
             assertEquals(300L, suma)
         }
+    }
+
+    @Test
+    fun losSubtotalesDeEjemploSumanElTotalYRespetanElOrden() {
+        val bloques = ordenarResumen(gruposDeEjemplo, OrdenResumen.Tipo)
+        val subtotales = bloques.filterIsInstance<BloqueResumen.Subtotal>()
+
+        assertEquals(
+            listOf(TipoItem.Fijo, TipoItem.Suscripcion, TipoItem.Cuota, TipoItem.Consumo),
+            subtotales.map { it.tipo },
+        )
+        assertEquals(listOf(210_000L, 103_000L, 96_000L, 25_000L), subtotales.map { it.monto })
+        assertEquals(listOf(2, 1, 1, 1), subtotales.map { it.cantidad })
+        assertEquals(434_000L, subtotales.sumOf { it.monto })
+        assertEquals(434_000L, bloques.filterIsInstance<BloqueResumen.Fila>().sumOf { it.item.monto })
+        assertEquals(
+            listOf("Fijo reciente ejemplo", "Fijo viejo ejemplo"),
+            bloques.filterIsInstance<BloqueResumen.Fila>()
+                .filter { it.item.tipo == TipoItem.Fijo }
+                .map { it.item.titulo },
+        )
+    }
+
+    @Test
+    fun unTipoSinMovimientosNoArmaGrupo() {
+        val bloques = ordenarResumen(listOf(luz, almacen), OrdenResumen.Tipo)
+        assertEquals(
+            listOf(TipoItem.Fijo, TipoItem.Consumo),
+            bloques.filterIsInstance<BloqueResumen.Subtotal>().map { it.tipo },
+        )
+        assertEquals(140L, bloques.filterIsInstance<BloqueResumen.Subtotal>().sumOf { it.monto })
+    }
+
+    @Test
+    fun plegarOcultaLasFilasYElSubtotalSigueSumandoElTotal() {
+        val bloques = ordenarResumen(gruposDeEjemplo, OrdenResumen.Tipo)
+        val plegados = setOf(TipoItem.Fijo, TipoItem.Suscripcion)
+        val visibles = aplicarPlegado(bloques, plegados)
+        val subtotales = visibles.filterIsInstance<BloqueResumen.Subtotal>()
+        val titulos = visibles.filterIsInstance<BloqueResumen.Fila>().map { it.item.titulo }
+
+        assertEquals(
+            listOf(TipoItem.Fijo, TipoItem.Suscripcion, TipoItem.Cuota, TipoItem.Consumo),
+            subtotales.map { it.tipo },
+        )
+        assertEquals(434_000L, subtotales.sumOf { it.monto })
+        assertEquals(listOf("Cuota ejemplo", "Consumo ejemplo"), titulos)
+        assertEquals(bloques, aplicarPlegado(bloques, emptySet()))
+    }
+
+    @Test
+    fun plegarTodoDejaLosEncabezadosYLaSuma() {
+        val bloques = ordenarResumen(gruposDeEjemplo, OrdenResumen.Tipo)
+        val visibles = aplicarPlegado(bloques, TipoItem.entries.toSet())
+
+        assertTrue(visibles.none { it is BloqueResumen.Fila })
+        assertEquals(434_000L, visibles.filterIsInstance<BloqueResumen.Subtotal>().sumOf { it.monto })
+    }
+
+    @Test
+    fun sinEncabezadosElPlegadoNoEscondeFilas() {
+        val porFecha = ordenarResumen(gruposDeEjemplo, OrdenResumen.FechaReciente)
+        assertTrue(porFecha.none { it is BloqueResumen.Subtotal })
+        assertEquals(porFecha, aplicarPlegado(porFecha, TipoItem.entries.toSet()))
     }
 
     @Test

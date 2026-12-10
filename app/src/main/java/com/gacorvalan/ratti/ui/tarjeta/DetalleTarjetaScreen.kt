@@ -116,6 +116,7 @@ internal fun TarjetasScreen(
         indiceVisible(pantallas.map { TarjetaNav(it.id) }, tarjetaId)
     }
     var ordenes by rememberSaveable(stateSaver = OrdenesSaver) { mutableStateOf(emptyMap<String, String>()) }
+    var plegadosPorTarjeta by remember { mutableStateOf(emptyMap<String, Set<TipoItem>>()) }
     var hojaOrdenar by rememberSaveable { mutableStateOf(false) }
     val idVisible = pantallas.getOrNull(indice ?: -1)?.id
     val orden = ordenDe(ordenes, idVisible)
@@ -134,9 +135,15 @@ internal fun TarjetasScreen(
                 indice = indice,
                 pestana = pestana,
                 ordenes = ordenes,
+                plegadosPorTarjeta = plegadosPorTarjeta,
                 onPestana = onPestana,
                 onTarjetaVisible = onTarjetaVisible,
                 onOrdenar = { hojaOrdenar = true },
+                onAlternar = { id, tipo ->
+                    val actual = plegadosPorTarjeta[id].orEmpty()
+                    val siguiente = if (tipo in actual) actual - tipo else actual + tipo
+                    plegadosPorTarjeta = plegadosPorTarjeta + (id to siguiente)
+                },
             )
         }
     }
@@ -145,6 +152,9 @@ internal fun TarjetasScreen(
             elegida = orden,
             onElegir = { elegido ->
                 ordenes = ordenes + (idVisible to elegido.name)
+                if (elegido == OrdenResumen.Tipo) {
+                    plegadosPorTarjeta = plegadosPorTarjeta - idVisible
+                }
                 hojaOrdenar = false
             },
             onCerrar = { hojaOrdenar = false },
@@ -199,9 +209,11 @@ private fun ColumnScope.CuerpoTarjetas(
     indice: Int,
     pestana: PestanaTarjeta,
     ordenes: Map<String, String>,
+    plegadosPorTarjeta: Map<String, Set<TipoItem>>,
     onPestana: (PestanaTarjeta) -> Unit,
     onTarjetaVisible: (String) -> Unit,
     onOrdenar: () -> Unit,
+    onAlternar: (String, TipoItem) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = indice, pageCount = { pantallas.size })
     val indiceActual by rememberUpdatedState(indice)
@@ -251,11 +263,14 @@ private fun ColumnScope.CuerpoTarjetas(
         ) {
             Segmentos(activa = pestana, onElegir = onPestana)
             ListasAlineadas(posicion = posicion, cantidad = pantallas.size) { pagina ->
+                val id = pantallas[pagina].id
                 ListaDeTarjeta(
                     detalle = pantallas[pagina].detalle,
                     pestana = pestana,
-                    orden = ordenDe(ordenes, pantallas[pagina].id),
+                    orden = ordenDe(ordenes, id),
                     onOrdenar = onOrdenar,
+                    plegados = plegadosPorTarjeta[id].orEmpty(),
+                    onAlternar = { tipo -> onAlternar(id, tipo) },
                 )
             }
         }
@@ -268,10 +283,18 @@ private fun ListaDeTarjeta(
     pestana: PestanaTarjeta,
     orden: OrdenResumen,
     onOrdenar: () -> Unit,
+    plegados: Set<TipoItem> = emptySet(),
+    onAlternar: (TipoItem) -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner)) {
         when (pestana) {
-            PestanaTarjeta.Resumen -> ListaResumen(detalle, ordenarResumen(detalle.resumen, orden), onOrdenar)
+            PestanaTarjeta.Resumen -> ListaResumen(
+                detalle = detalle,
+                bloques = ordenarResumen(detalle.resumen, orden),
+                onOrdenar = onOrdenar,
+                plegados = plegados,
+                onAlternar = onAlternar,
+            )
             PestanaTarjeta.Consumos -> {
                 val consumos = detalle.resumen.filter { it.tipo == TipoItem.Consumo }
                 if (consumos.isEmpty()) {
@@ -385,14 +408,21 @@ private fun ListaResumen(
     detalle: DetalleTarjeta,
     bloques: List<BloqueResumen>,
     onOrdenar: () -> Unit,
+    plegados: Set<TipoItem> = emptySet(),
+    onAlternar: (TipoItem) -> Unit = {},
 ) {
+    val visibles = aplicarPlegado(bloques, plegados)
     EncabezadoResumen(cantidad = detalle.resumen.size, onOrdenar = onOrdenar)
-    if (bloques.isEmpty()) {
+    if (visibles.isEmpty()) {
         VacioEnLista(stringResource(R.string.sin_resumen))
     } else {
-        bloques.forEach { bloque ->
+        visibles.forEach { bloque ->
             when (bloque) {
-                is BloqueResumen.Subtotal -> FilaSubtotal(bloque)
+                is BloqueResumen.Subtotal -> FilaSubtotal(
+                    subtotal = bloque,
+                    plegado = bloque.tipo in plegados,
+                    onClick = { onAlternar(bloque.tipo) },
+                )
                 is BloqueResumen.Fila -> FilaEtiqueta(bloque.item)
             }
         }
@@ -713,16 +743,34 @@ private fun FilaEtiqueta(item: ItemResumen) {
 }
 
 @Composable
-private fun FilaSubtotal(subtotal: BloqueResumen.Subtotal) {
+private fun FilaSubtotal(
+    subtotal: BloqueResumen.Subtotal,
+    plegado: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(RattiRadius.row))
             .background(RattiColor.White)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = RattiSpace.cardPadding, vertical = RattiSpace.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
     ) {
+        Icon(
+            painter = painterResource(
+                if (plegado) R.drawable.ic_chevron_grupo_plegado else R.drawable.ic_chevron_grupo_abierto,
+            ),
+            contentDescription = null,
+            tint = RattiColor.Ink,
+            modifier = Modifier.size(16.dp),
+        )
         Text(
             text = stringResource(
                 when (subtotal.tipo) {
@@ -732,10 +780,15 @@ private fun FilaSubtotal(subtotal: BloqueResumen.Subtotal) {
                     TipoItem.Consumo -> R.string.grupo_consumos
                 },
             ),
-            modifier = Modifier.weight(1f),
             style = RattiType.totalLabel,
             color = RattiColor.Ink,
         )
+        Text(
+            text = subtotal.cantidad.toString(),
+            style = RattiType.listCount,
+            color = RattiColor.Ink60,
+        )
+        Spacer(Modifier.weight(1f))
         Text(
             text = pesos(subtotal.monto),
             style = RattiType.txAmount,
@@ -1059,7 +1112,12 @@ private fun DetalleVacioPreview() {
 }
 
 @Composable
-internal fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
+internal fun VistaPreview(
+    detalle: DetalleTarjeta,
+    pestana: PestanaTarjeta,
+    orden: OrdenResumen = OrdenResumen.FechaReciente,
+    plegados: Set<TipoItem> = emptySet(),
+) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         CabeceraTarjetas()
         Column(
@@ -1080,7 +1138,21 @@ internal fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
                 verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
             ) {
                 Segmentos(activa = pestana, onElegir = {})
-                ListaDeTarjeta(detalle, pestana, OrdenResumen.FechaReciente, onOrdenar = {})
+                var plegadosEstado by remember { mutableStateOf(plegados) }
+                ListaDeTarjeta(
+                    detalle,
+                    pestana,
+                    orden,
+                    onOrdenar = {},
+                    plegados = plegadosEstado,
+                    onAlternar = { tipo ->
+                        plegadosEstado = if (tipo in plegadosEstado) {
+                            plegadosEstado - tipo
+                        } else {
+                            plegadosEstado + tipo
+                        }
+                    },
+                )
             }
         }
     }
