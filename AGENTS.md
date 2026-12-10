@@ -17,6 +17,8 @@ Ratti es una app Android **solo para mirar** las finanzas de Gabriel. Lee la pla
 
 Toda idea arranca como issue, con la plantilla `.github/ISSUE_TEMPLATE/idea.md` y la etiqueta `1 · idea`. Las etiquetas de estado son `1 · idea`, `2 · laboratorio`, `3 · diseño final`, `4 · en PR` y `5 · en la app`.
 
+Las etiquetas `4 · en PR` y `5 · en la app` las mueve solo el workflow `.github/workflows/ciclo.yml`. El PR tiene que decir `Closes #N`.
+
 La exploración va en [Ratti — Laboratorio](https://www.figma.com/design/6cvz2YK2IvMIhFhmyVIIFM). Una página por issue, llamada `#N · título`, con las secciones Opciones, Elegido y Descartado. Cada opción descartada dice por qué. Gabriel valida el diseño ahí.
 
 El diseño elegido pasa a [Ratti — UX v1](https://www.figma.com/design/ioUTuMmVUtinp0KFdqDQh9) antes de escribir código. UX v1 es la fuente de verdad y puede ir un paso adelante de la app. Los frames que todavía no están programados llevan la anotación `Pendiente en la app · #N`; se saca cuando el PR se mergea. Gabriel valida el diseño final ahí.
