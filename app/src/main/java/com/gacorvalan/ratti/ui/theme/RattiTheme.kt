@@ -233,6 +233,7 @@ object RattiType {
     val sobraTotal = dm(FontWeight.ExtraBold, 13f, 16f)
 
     val overline = dm(FontWeight.ExtraBold, 11f, 14f)
+    val iconoBanner = dm(FontWeight.ExtraBold, 14f, 18f)
     val link = dm(FontWeight.ExtraBold, 11f, 12f)
 
     /** Noto Sans JP Bold 8/10. Microtexto decorativo de Inicio. */

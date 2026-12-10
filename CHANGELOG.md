@@ -1,5 +1,6 @@
 # Changelog
 
+- Ahorros: metas con cara, hitos con festejo una sola vez y el detalle de cada fondo.
 - Ciclo: el workflow mueve las etiquetas 4 y 5 cuando el PR dice `Closes #N`.
 - Verificación: `scripts/verify.sh` corre tests, lint, el APK y capturas de ejemplo. El CI usa el mismo script.
 - CI: GitHub corre los tests de unidad y el lint en cada pull request y en cada push a main.

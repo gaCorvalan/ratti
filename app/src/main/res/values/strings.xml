@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Ratti</string>
     <string name="tab_inicio">Inicio</string>
     <string name="tab_tarjetas">Tarjetas</string>
@@ -151,15 +151,9 @@
     <string name="historial_volver">Volver</string>
     <string name="ahorros_titulo">AHORROS</string>
     <string name="ahorros_total">TOTAL A MERCADO</string>
-    <string name="ahorros_a_mercado">%1$s a mercado</string>
-    <string name="ahorros_a_costo">%1$s a costo</string>
     <string name="ahorros_no_disponible">No disponible</string>
-    <string name="ahorros_colchon">COLCHÓN</string>
-    <string name="ahorros_casa">CASA · VOOG</string>
-    <string name="ahorros_dolares">DÓLARES · USDC</string>
     <string name="ahorros_de_meta">de %1$s</string>
     <string name="ahorros_sin_meta">Sin meta</string>
-    <string name="ahorros_sin_asignar_objetivos">Sin asignar %1$s · %2$d objetivos</string>
     <string name="ahorros_volver">Volver</string>
     <string name="ahorros_nav_colchon">Colchón</string>
     <string name="ahorros_nav_casa">Casa</string>
@@ -167,33 +161,54 @@
     <string name="ahorros_faltan">de %1$s · faltan %2$s</string>
     <string name="ahorros_pasaste_meta">de %1$s · te pasaste %2$s</string>
     <string name="ahorros_llegaste">de %1$s · llegaste a la meta</string>
-    <string name="ahorros_cien_pesos">100% de los pesos</string>
     <string name="ahorros_donde">DÓNDE ESTÁ</string>
     <string name="ahorros_donde_vacio">No está en los datos.</string>
-    <string name="ahorros_movimientos">MOVIMIENTOS</string>
-    <string name="ahorros_sin_movimientos">Todavía no hay movimientos.</string>
     <string name="ahorros_costo">COSTO</string>
+    <string name="ahorros_costo_y_resultado">COSTO Y RESULTADO</string>
     <string name="ahorros_resultado">RESULTADO</string>
     <string name="ahorros_papeles">%1$s papeles · 100%% a Casa</string>
-    <string name="ahorros_sin_papeles">Sin papeles · 100% a Casa</string>
+    <string name="ahorros_sin_papeles">Sin papeles · 100%% a Casa</string>
     <string name="ahorros_sin_meta_fija">Sin meta fija</string>
     <string name="ahorros_meta_casa">Meta %1$s</string>
     <string name="ahorros_sin_lotes">Los lotes y la comisión no están en los datos.</string>
     <string name="ahorros_precio">a mercado · %1$s · sin fecha de cierre</string>
     <string name="ahorros_precio_fecha">a mercado · %1$s · cierre %2$s</string>
     <string name="ahorros_sin_precio">a mercado · sin precio ni fecha de cierre</string>
-    <string name="ahorros_vs_costo">%1$s (%2$s) vs costo %3$s</string>
-    <string name="ahorros_sin_costo">sin costo para comparar</string>
-    <string name="ahorros_sin_asignar_listo">Sin asignar · listo para una meta</string>
-    <string name="ahorros_sin_asignar_cierra">Sin asignar · cierra el total de %1$s</string>
-    <string name="ahorros_sin_asignar_pasa">Sin asignar · se pasa del total de %1$s</string>
-    <string name="ahorros_fondo">FONDO</string>
-    <string name="ahorros_sin_meta_etiqueta">SIN META</string>
-    <string name="ahorros_meta_no_disponible">%1$s · meta no disponible</string>
-    <string name="ahorros_meta_usd">%1$s · meta %2$s</string>
-    <string name="ahorros_fondo_caption">%1$s · fondo, sin meta</string>
-    <string name="ahorros_fondo_meta">%1$s · fondo, meta %2$s</string>
-    <string name="ahorros_tc">TC USD %1$s.</string>
+    <string name="ahorros_tc">TC USD %1$s</string>
     <string name="ahorros_sin_tc">Tipo de cambio no disponible.</string>
     <string name="ahorros_entrar">Entrá con Google en Inicio para ver los ahorros.</string>
+    <string name="ahorros_mercado_y_costo">%1$s a mercado · %2$s a costo</string>
+    <string name="ahorros_tus_metas">TUS METAS</string>
+    <string name="ahorros_tus_fondos">TUS FONDOS</string>
+    <string name="ahorros_en_marcha">%1$d en marcha</string>
+    <string name="ahorros_este_mes">+%1$s este mes</string>
+    <string name="ahorros_racha_uno">1 mes seguido sumando</string>
+    <string name="ahorros_racha" tools:ignore="PluralsCandidate">%1$d meses seguidos sumando</string>
+    <string name="ahorros_hito_titulo">¡%1$s pasó el %2$d%%!</string>
+    <string name="ahorros_hito_detalle">Hito nuevo.</string>
+    <string name="ahorros_sin_fondo_titulo">%1$s todavía sin fondo</string>
+    <string name="ahorros_sin_fondo_detalle">Asignalos con Finni y aparecen como meta.</string>
+    <string name="ahorros_progreso_faltan">%1$d%% · faltan %2$s</string>
+    <string name="ahorros_progreso_pasaste">%1$d%% · te pasaste %2$s</string>
+    <string name="ahorros_progreso_llegaste">%1$d%% · llegaste</string>
+    <string name="ahorros_fondo_sin_meta">Fondo sin meta</string>
+    <string name="ahorros_destino_pesos">DESTINO · 100% PESOS</string>
+    <string name="ahorros_destino_voog">DESTINO · VOOG</string>
+    <string name="ahorros_destino_usdc">DESTINO · USDC</string>
+    <string name="ahorros_fondo_usdc">FONDO · USDC</string>
+    <string name="ahorros_hero_de">%1$d%% de %2$s · faltan %3$s</string>
+    <string name="ahorros_hero_pasaste">%1$d%% de %2$s · te pasaste %3$s</string>
+    <string name="ahorros_hero_llegaste">%1$d%% de %2$s · llegaste</string>
+    <string name="ahorros_a_este_ritmo">A ESTE RITMO</string>
+    <string name="ahorros_llegas">Llegás en %1$s</string>
+    <string name="ahorros_ritmo_uno">1 mes, con el promedio de %1$s de los últimos 3 meses. Es una cuenta, no un consejo.</string>
+    <string name="ahorros_ritmo" tools:ignore="PluralsCandidate">%1$d meses, con el promedio de %2$s de los últimos 3 meses. Es una cuenta, no un consejo.</string>
+    <string name="ahorros_aportes">APORTES</string>
+    <string name="ahorros_mes_a_mes">Mes a mes</string>
+    <string name="ahorros_hito_mes">HITO %1$d%%</string>
+    <string name="ahorros_chip_listo">%1$d%% LISTO</string>
+    <string name="ahorros_chip">%1$d%%</string>
+    <string name="ahorros_vs_costo_corto">%1$s vs costo</string>
+    <string name="ahorros_sin_asignar_fondos" tools:ignore="PluralsCandidate">Sin asignar %1$s · %2$d fondos</string>
+    <string name="ahorros_nombre_dolares">Dólares</string>
 </resources>

@@ -142,6 +142,20 @@ internal data class Ahorros(
     val fechaPrecioVoog: LocalDate? = null,
     /** Meta de Casa en dólares, si el objetivo la trae en USD. */
     val metaCasaUsd: Double? = null,
+    /**
+     * Filas de «Movimientos de ahorro». Vacío si la pestaña no trae la tabla.
+     * No alcanza para reconstruir el total a mercado de los últimos meses.
+     */
+    val movimientos: List<MovimientoAhorro> = emptyList(),
+)
+
+internal data class MovimientoAhorro(
+    val fecha: LocalDate,
+    val bolsillo: String,
+    val tipo: String,
+    val objetivo: String?,
+    val monto: Double,
+    val unidad: String?,
 )
 
 internal data class AsignacionUsdc(

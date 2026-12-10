@@ -4,13 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gacorvalan.ratti.R
@@ -21,34 +18,52 @@ import com.gacorvalan.ratti.ui.theme.RattiType
 
 @Composable
 internal fun DetalleColchon(
-    colchon: ColchonUi,
+    resumen: ResumenAhorros,
     onVolver: () -> Unit,
 ) {
+    val meta = resumen.metas.first { it.id == "COLCHON" }
     MarcoAhorros(encabezado = {
         NavAhorros(stringResource(R.string.ahorros_nav_colchon), onVolver)
     }) {
-        TarjetaClara {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Overline(stringResource(R.string.ahorros_colchon))
-                colchon.porcentaje?.let { Overline(porcentajeFirmado(it)) }
-            }
-            MontoGrande(colchon.pesos?.let(::pesosDe) ?: stringResource(R.string.ahorros_no_disponible))
-            Caption(captionMeta(colchon))
-            colchon.fraccion?.let { BarraColchon(it) }
-            Caption(stringResource(R.string.ahorros_cien_pesos))
-        }
-        TarjetaDonde(colchon.donde)
-        Column(verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner)) {
-            Overline(stringResource(R.string.ahorros_movimientos))
-            FilaClara {
+        HeroDeMeta(meta)
+        resumen.historia.ritmo?.let { ritmo ->
+            TarjetaClara {
                 Text(
-                    text = stringResource(R.string.ahorros_sin_movimientos),
+                    text = stringResource(R.string.ahorros_a_este_ritmo),
+                    style = RattiType.overline,
+                    color = RattiColor.Cobalt,
+                )
+                Text(
+                    text = stringResource(R.string.ahorros_llegas, mesDeLlegada(ritmo.llegada)),
+                    style = RattiType.sectionTitle,
+                    color = RattiColor.Ink,
+                )
+                Text(
+                    text = if (ritmo.meses == 1) {
+                        stringResource(R.string.ahorros_ritmo_uno, pesosDe(ritmo.promedio))
+                    } else {
+                        stringResource(R.string.ahorros_ritmo, ritmo.meses, pesosDe(ritmo.promedio))
+                    },
                     style = RattiType.pocketCaption,
                     color = RattiColor.Ink72,
                 )
+            }
+        }
+        TarjetaClara {
+            Text(text = stringResource(R.string.ahorros_donde), style = RattiType.overline, color = RattiColor.Ink)
+            Text(
+                text = resumen.colchon.donde ?: stringResource(R.string.ahorros_donde_vacio),
+                style = RattiType.sectionTitle,
+                color = RattiColor.Ink,
+            )
+        }
+        if (resumen.historia.aportes.isNotEmpty()) {
+            TarjetaClara(separacion = 4.dp) {
+                EncabezadoSeccion(
+                    titulo = stringResource(R.string.ahorros_aportes),
+                    detalle = stringResource(R.string.ahorros_mes_a_mes),
+                )
+                resumen.historia.aportes.forEach { FilaAporte(it) }
             }
         }
     }
@@ -56,206 +71,147 @@ internal fun DetalleColchon(
 
 @Composable
 internal fun DetalleCasa(
-    casa: CasaUi,
+    resumen: ResumenAhorros,
     onVolver: () -> Unit,
 ) {
-    val enRojo = (casa.resultado ?: 0.0) < 0.0 && casa.porcentaje != null
-    val colorResultado = if (enRojo) RattiColor.DangerDark else RattiColor.Ink
+    val meta = resumen.metas.first { it.id == "CASA" }
+    val casa = resumen.casa
     MarcoAhorros(encabezado = {
         NavAhorros(stringResource(R.string.ahorros_nav_casa), onVolver)
     }) {
+        HeroDeMeta(meta)
         TarjetaClara {
+            Text(
+                text = stringResource(R.string.ahorros_costo_y_resultado),
+                style = RattiType.overline,
+                color = RattiColor.Ink,
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
             ) {
-                Overline(stringResource(R.string.ahorros_casa))
-                casa.porcentaje?.let { Overline(porcentajeFirmado(it), colorResultado) }
-            }
-            MontoGrande(casa.mercado?.let(::dolares) ?: stringResource(R.string.ahorros_no_disponible))
-            Caption(precioCasa(casa))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Overline(stringResource(R.string.ahorros_costo))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(text = stringResource(R.string.ahorros_costo), style = RattiType.overline, color = RattiColor.Ink)
                     Text(
                         text = casa.costo?.let(::dolares) ?: stringResource(R.string.ahorros_no_disponible),
                         style = RattiType.rowTitle,
                         color = RattiColor.Ink,
                     )
                 }
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Overline(stringResource(R.string.ahorros_resultado), colorResultado)
+                val enRojo = (casa.resultado ?: 0.0) < 0.0 && casa.porcentaje != null
+                val color = if (enRojo) RattiColor.DangerDark else RattiColor.Ink
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(text = stringResource(R.string.ahorros_resultado), style = RattiType.overline, color = color)
                     Text(
                         text = casa.resultado?.let(::dolares) ?: stringResource(R.string.ahorros_no_disponible),
                         style = RattiType.rowTitle,
-                        color = colorResultado,
-                        textAlign = TextAlign.End,
+                        color = color,
                     )
+                    casa.porcentaje?.let { vs ->
+                        Text(
+                            text = stringResource(R.string.ahorros_vs_costo_corto, porcentajeFirmado(vs)),
+                            style = RattiType.pocketCaption,
+                            color = color,
+                        )
+                    }
                 }
             }
-            Caption(
-                casa.cuotapartes?.let { papeles ->
-                    stringResource(R.string.ahorros_papeles, papeles(papeles))
-                } ?: stringResource(R.string.ahorros_sin_papeles),
-            )
-            Caption(
-                casa.metaUsd?.let { meta ->
-                    stringResource(R.string.ahorros_meta_casa, dolares(meta))
-                } ?: stringResource(R.string.ahorros_sin_meta_fija),
+        }
+        TarjetaClara(separacion = 4.dp) {
+            val papeles = casa.cuotapartes?.let { papeles(it) }
+            Text(
+                text = if (papeles != null) {
+                    stringResource(R.string.ahorros_papeles, papeles)
+                } else {
+                    stringResource(R.string.ahorros_sin_papeles)
+                },
+                style = RattiType.sobraLineaTitle,
+                color = RattiColor.Ink,
             )
             Text(
-                text = stringResource(R.string.ahorros_sin_lotes),
-                style = RattiType.lotNote,
+                text = casa.metaUsd?.let { stringResource(R.string.ahorros_meta_casa, dolares(it)) }
+                    ?: stringResource(R.string.ahorros_sin_meta_fija),
+                style = RattiType.pocketCaption,
                 color = RattiColor.Ink72,
             )
         }
-        casa.donde?.let { TarjetaDonde(it) }
-    }
-}
-
-@Composable
-internal fun DetalleDolares(
-    dolares: DolaresUi,
-    tipoCambio: Double?,
-    onVolver: () -> Unit,
-) {
-    MarcoAhorros(
-        gap = RattiSpace.sectionInner,
-        encabezado = { NavAhorros(stringResource(R.string.ahorros_nav_dolares), onVolver) },
-    ) {
-        TarjetaClara(fondo = RattiColor.Lime) {
-            Overline(stringResource(R.string.ahorros_dolares))
-            MontoGrande(usdc(dolares.sinAsignar))
-            Caption(captionSinAsignar(dolares))
-        }
-        dolares.donde?.let { TarjetaDonde(it) }
-        dolares.objetivos.forEach { objetivo ->
-            FilaObjetivo(objetivo)
-        }
         Text(
-            text = if (tipoCambio != null) {
-                stringResource(R.string.ahorros_tc, tipoCambioTexto(tipoCambio))
-            } else {
-                stringResource(R.string.ahorros_sin_tc)
-            },
-            modifier = Modifier.padding(horizontal = 4.dp),
-            style = RattiType.lotNote,
+            text = stringResource(R.string.ahorros_sin_lotes),
+            style = RattiType.meta,
             color = RattiColor.Ink72,
         )
     }
 }
 
 @Composable
-private fun FilaObjetivo(objetivo: ObjetivoUi) {
-    FilaClara {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = objetivo.nombre,
-                modifier = Modifier.weight(1f),
-                style = RattiType.rowTitle,
-                color = RattiColor.Ink,
+internal fun DetalleDolares(
+    resumen: ResumenAhorros,
+    onFondo: (String) -> Unit,
+    onVolver: () -> Unit,
+) {
+    val fondos = resumen.metas.filter { it.clase == ClaseMeta.Fondo || it.clase == ClaseMeta.Gustos }
+    MarcoAhorros(encabezado = {
+        NavAhorros(stringResource(R.string.ahorros_nav_dolares), onVolver)
+    }) {
+        HeroDolares(resumen.dolares)
+        Column(verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner)) {
+            EncabezadoSeccion(
+                titulo = stringResource(R.string.ahorros_tus_fondos),
+                detalle = stringResource(R.string.ahorros_en_marcha, fondos.size),
             )
-            when (rotuloObjetivo(objetivo)) {
-                RotuloObjetivo.Fondo -> Overline(stringResource(R.string.ahorros_fondo))
-                RotuloObjetivo.SinMeta -> Overline(stringResource(R.string.ahorros_sin_meta_etiqueta))
-                null -> Unit
-            }
+            GrillaMetas(fondos) { onFondo(it.id) }
         }
-        Caption(captionObjetivo(objetivo))
+        Text(
+            text = resumen.tipoCambio?.let { stringResource(R.string.ahorros_tc, tipoCambioTexto(it)) }
+                ?: stringResource(R.string.ahorros_sin_tc),
+            style = RattiType.meta,
+            color = RattiColor.Ink72,
+        )
     }
 }
 
 @Composable
-private fun TarjetaDonde(lugar: String?) {
-    TarjetaClara {
-        Overline(stringResource(R.string.ahorros_donde))
-        if (lugar.isNullOrBlank()) {
-            Caption(stringResource(R.string.ahorros_donde_vacio))
-        } else {
-            Text(
-                text = lugar,
-                style = RattiType.bankName,
-                color = RattiColor.Ink,
-            )
-        }
+internal fun DetalleFondo(
+    resumen: ResumenAhorros,
+    id: String,
+    onVolver: () -> Unit,
+) {
+    val meta = resumen.metas.firstOrNull { it.id == id } ?: return
+    MarcoAhorros(encabezado = {
+        NavAhorros(meta.nombre, onVolver)
+    }) {
+        HeroDeMeta(meta)
     }
 }
 
-@Composable
-private fun captionObjetivo(objetivo: ObjetivoUi): String {
-    val monto = dolares(objetivo.monto)
-    val meta = objetivo.metaUsd?.let(::dolares)
-    return when {
-        objetivo.fondo && meta != null -> stringResource(R.string.ahorros_fondo_meta, monto, meta)
-        objetivo.fondo -> stringResource(R.string.ahorros_fondo_caption, monto)
-        meta != null -> stringResource(R.string.ahorros_meta_usd, monto, meta)
-        else -> stringResource(R.string.ahorros_meta_no_disponible, monto)
-    }
-}
-
-@Composable
-private fun captionMeta(colchon: ColchonUi): String {
-    val meta = colchon.meta ?: return stringResource(R.string.ahorros_sin_meta)
-    val diferencia = colchon.diferencia ?: return stringResource(R.string.ahorros_de_meta, pesosDe(meta))
-    val metaTexto = pesosDe(meta)
-    return when {
-        diferencia > 0L -> stringResource(R.string.ahorros_faltan, metaTexto, pesosDe(diferencia))
-        diferencia < 0L -> stringResource(R.string.ahorros_pasaste_meta, metaTexto, pesosDe(-diferencia))
-        else -> stringResource(R.string.ahorros_llegaste, metaTexto)
-    }
-}
-
-@Composable
-private fun precioCasa(casa: CasaUi): String {
-    val precio = casa.precio ?: return stringResource(R.string.ahorros_sin_precio)
-    val fecha = casa.fechaPrecio?.let(::fechaCorta)
-    return if (fecha != null) {
-        stringResource(R.string.ahorros_precio_fecha, dolares(precio), fecha)
-    } else {
-        stringResource(R.string.ahorros_precio, dolares(precio))
-    }
-}
-
-@Composable
-private fun captionSinAsignar(dolares: DolaresUi): String {
-    val total = usdc(dolares.total)
-    return when {
-        dolares.sinAsignar < 0.0 -> stringResource(R.string.ahorros_sin_asignar_pasa, total)
-        dolares.sinAsignar == dolares.total -> stringResource(R.string.ahorros_sin_asignar_listo)
-        else -> stringResource(R.string.ahorros_sin_asignar_cierra, total)
-    }
-}
-
-@Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
+@Preview(widthDp = 390, heightDp = 844)
 @Composable
 private fun ColchonPreview() {
     RattiTheme {
-        DetalleColchon(ejemploConTipoDeCambio().colchon, onVolver = {})
+        DetalleColchon(ejemploDiseno(), onVolver = {})
     }
 }
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
+@Preview(widthDp = 390, heightDp = 844)
 @Composable
 private fun CasaPreview() {
     RattiTheme {
-        DetalleCasa(ejemploConTipoDeCambio().casa, onVolver = {})
+        DetalleCasa(ejemploDiseno(), onVolver = {})
     }
 }
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 844, backgroundColor = 0xFFF8F4EB)
+@Preview(widthDp = 390, heightDp = 844)
 @Composable
 private fun DolaresPreview() {
-    val resumen = ejemploConTipoDeCambio()
     RattiTheme {
-        DetalleDolares(resumen.dolares, resumen.tipoCambio, onVolver = {})
+        DetalleDolares(ejemploDiseno(), onFondo = {}, onVolver = {})
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun FondoPreview() {
+    RattiTheme {
+        DetalleFondo(ejemploDiseno(), id = "MUELAS", onVolver = {})
     }
 }
