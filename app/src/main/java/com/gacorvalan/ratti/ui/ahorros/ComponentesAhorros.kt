@@ -150,6 +150,7 @@ internal fun NavAhorros(
 internal fun TarjetaClara(
     modifier: Modifier = Modifier,
     fondo: Color = RattiColor.White,
+    separacion: Dp = RattiSpace.sectionInner,
     onClick: (() -> Unit)? = null,
     contenido: @Composable ColumnScope.() -> Unit,
 ) {
@@ -172,7 +173,7 @@ internal fun TarjetaClara(
                 },
             )
             .padding(RattiSpace.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
+        verticalArrangement = Arrangement.spacedBy(separacion),
         content = contenido,
     )
 }

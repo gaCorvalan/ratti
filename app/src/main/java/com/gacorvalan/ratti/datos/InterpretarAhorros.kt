@@ -8,7 +8,7 @@ internal val FONDOS_USDC = listOf("MUELAS", "ANTEOJOS", "FOCUS", "ELECTRO", "GUS
 
 internal const val SIN_ASIGNAR = "SIN_ASIGNAR"
 
-internal fun interpretarAhorros(fondos: Grilla): Ahorros {
+internal fun interpretarAhorros(fondos: Grilla, movimientos: Grilla = Grilla(emptyList())): Ahorros {
     val bolsillos = fondos.tabla("bolsillo", "saldo")
     val objetivos = fondos.tabla(
         "id",
@@ -38,6 +38,7 @@ internal fun interpretarAhorros(fondos: Grilla): Ahorros {
         dondeVoog = voog?.donde,
         fechaPrecioVoog = voog?.fechaPrecio,
         metaCasaUsd = metaUsdDe(objetivos, "CASA"),
+        movimientos = interpretarMovimientosAhorro(movimientos),
     )
 }
 

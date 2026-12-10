@@ -28,7 +28,10 @@ import com.gacorvalan.ratti.ui.theme.RattiSpace
 import com.gacorvalan.ratti.ui.theme.RattiTabMetrics
 import com.gacorvalan.ratti.ui.theme.RattiType
 
-private enum class LugarAhorro { Resumen, Colchon, Casa, Dolares }
+private const val RESUMEN = "resumen"
+private const val COLCHON = "colchon"
+private const val CASA = "casa"
+private const val DOLARES = "dolares"
 
 /**
  * Lee el [InicioViewModel] que arma [com.gacorvalan.ratti.RattiApp].
@@ -40,17 +43,19 @@ internal fun AhorrosTab(
     email: String?,
 ) {
     val context = LocalContext.current
-    var lugarNombre by rememberSaveable { mutableStateOf(LugarAhorro.Resumen.name) }
+    var lugar by rememberSaveable { mutableStateOf(RESUMEN) }
+    var volverA by rememberSaveable { mutableStateOf(RESUMEN) }
     LaunchedEffect(email) {
         if (email.isNullOrBlank()) {
-            lugarNombre = LugarAhorro.Resumen.name
+            lugar = RESUMEN
+            volverA = RESUMEN
         }
     }
-    val lugar = runCatching { LugarAhorro.valueOf(lugarNombre) }.getOrDefault(LugarAhorro.Resumen)
     val carga = inicio.carga
-    val enDetalle = carga is CargaInicio.Listo && lugar != LugarAhorro.Resumen
+    val enDetalle = carga is CargaInicio.Listo && lugar != RESUMEN
     BackHandler(enabled = enDetalle) {
-        lugarNombre = LugarAhorro.Resumen.name
+        lugar = volverA
+        volverA = RESUMEN
     }
 
     when (carga) {
@@ -66,8 +71,14 @@ internal fun AhorrosTab(
         is CargaInicio.Listo -> AhorrosListo(
             carga = carga,
             lugar = lugar,
-            onLugar = { lugarNombre = it.name },
-            onVolver = { lugarNombre = LugarAhorro.Resumen.name },
+            onAbrir = { destino, desde ->
+                volverA = desde
+                lugar = destino
+            },
+            onVolver = {
+                lugar = volverA
+                volverA = RESUMEN
+            },
         )
     }
 }
@@ -75,22 +86,51 @@ internal fun AhorrosTab(
 @Composable
 private fun AhorrosListo(
     carga: CargaInicio.Listo,
-    lugar: LugarAhorro,
-    onLugar: (LugarAhorro) -> Unit,
+    lugar: String,
+    onAbrir: (String, String) -> Unit,
     onVolver: () -> Unit,
 ) {
     val resumen = resumenDe(carga.finanzas.ahorros, carga.finanzas.tipoCambio)
+    val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
+    var memoria by remember { mutableStateOf(MemoriaHitos()) }
+    var lista by remember { mutableStateOf(false) }
+    var anuncio by remember { mutableStateOf<ClaveHito?>(null) }
+    LaunchedEffect(Unit) {
+        memoria = leerMemoriaHitos(appContext)
+        lista = true
+    }
+    val claves = resumen.hitosAlcanzados
+    LaunchedEffect(lista, claves) {
+        if (!lista) return@LaunchedEffect
+        val decision = decidirFestejo(memoria, claves)
+        if (decision.mostrar != null) anuncio = decision.mostrar
+        if (decision.memoria != memoria) {
+            memoria = decision.memoria
+            guardarMemoriaHitos(appContext, decision.memoria)
+        }
+    }
     when (lugar) {
-        LugarAhorro.Resumen -> AhorrosScreen(
+        COLCHON -> DetalleColchon(resumen, onVolver)
+        CASA -> DetalleCasa(resumen, onVolver)
+        DOLARES -> DetalleDolares(
             resumen = resumen,
-            onColchon = { onLugar(LugarAhorro.Colchon) },
-            onCasa = { onLugar(LugarAhorro.Casa) },
-            onDolares = { onLugar(LugarAhorro.Dolares) },
-            aviso = carga.aviso,
+            onFondo = { onAbrir("fondo:$it", DOLARES) },
+            onVolver = onVolver,
         )
-        LugarAhorro.Colchon -> DetalleColchon(resumen.colchon, onVolver)
-        LugarAhorro.Casa -> DetalleCasa(resumen.casa, onVolver)
-        LugarAhorro.Dolares -> DetalleDolares(resumen.dolares, resumen.tipoCambio, onVolver)
+        else -> if (lugar.startsWith("fondo:")) {
+            DetalleFondo(resumen, lugar.removePrefix("fondo:"), onVolver)
+        } else {
+            AhorrosScreen(
+                resumen = resumen,
+                onColchon = { onAbrir(COLCHON, RESUMEN) },
+                onCasa = { onAbrir(CASA, RESUMEN) },
+                onDolares = { onAbrir(DOLARES, RESUMEN) },
+                onFondo = { onAbrir("fondo:$it", RESUMEN) },
+                festejo = anuncio,
+                aviso = carga.aviso,
+            )
+        }
     }
 }
 

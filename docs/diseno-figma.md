@@ -383,7 +383,25 @@ TabBar: Inicio activa (se entra desde Inicio).
 
 3. HomeIndicator + TabBar Historial activo.
 
-### 6.6 Ahorros — `51:297` — `figma/ahorros.png`
+### 6.6 Ahorros v2 — `964:605` y detalles `964:685`, `964:741`, `964:797`, `964:868`
+
+Reemplaza los frames `51:297`, `57:419`, `57:457` y `57:493`. Los estados Leyendo (`722:454`), Sin sesión (`722:376`), Error (`722:533`) y Sin datos (`722:689`) siguen como estaban.
+
+Resumen `964:605`: héroe cobalto, radio 24, padding 16. «TOTAL A MERCADO» en lima, monto blanco Archivo 28. Línea «US$… a mercado · US$… a costo» Medium 12 al 85 % de blanco. Pastilla lima «+$… este mes» y «N meses seguidos sumando» solo si los movimientos lo permiten. Banner rosa de hito (una vez) y banner lima de sin asignar si sobra USDC. «TUS METAS» y grilla de tiles de 167, gap 8, radio 16, padding 12. Colores en orden fijo: Teal, Pink, Tangerine, Lime, Cobalt, y vuelve a empezar. Casa no tiene barra. Gustos dice «Fondo sin meta» y no tiene barra.
+
+Colchón `964:685`: hero del color de la meta, avatar blanco de 40, monto Archivo 34, barra de 12 con relleno Ink, chips 25/50/75/100. El más alto alcanzado dice «LISTO». «A ESTE RITMO», «DÓNDE ESTÁ» y «APORTES» solo con datos reales.
+
+Casa `964:741`: hero sin barra. Costo y resultado. «N papeles · 100% a Casa». La línea «Los lotes y la comisión no están en los datos.» queda, como en el frame.
+
+Dólares `964:797`: hero lima, tiles de los cinco fondos y «TC USD».
+
+Fondo `964:868`: solo el hero. Sin «a este ritmo».
+
+La serie de 6 barras del total a mercado no está en la planilla. La captura de ejemplo la dibuja con las alturas del frame. En la app, con la planilla, no se inventa.
+
+Componentes: Hito chip `965:109`, Hero de meta `965:114`, Meta tile `965:195`, Banner `965:246`, Fila de aporte `965:259`.
+
+### 6.6 anterior — Ahorros — `51:297` — `figma/ahorros.png`
 
 1. StatusBar.
 2. Header `51:321` 390×48, padding 8/24, gap 8. “AHORROS” Archivo Black 28/32 + destello Lime 28×28 (junto al título, no pegado al borde).
@@ -497,10 +515,11 @@ Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI
 | Tarjeta — error | `724:769` | 390×844 |
 | Historial | `37:508` | 390×844 |
 | Historial — Noviembre | `37:594` | 390×844 |
-| Ahorros | `51:297` | 390×844 |
-| Ahorros — Colchón | `57:419` | 390×844 |
-| Ahorros — Casa | `57:457` | 390×844 |
-| Ahorros — Dólares | `57:493` | 390×844 |
+| Ahorros | `964:605` | 390×844 |
+| Ahorros — Colchón | `964:685` | 390×844 |
+| Ahorros — Casa | `964:741` | 390×844 |
+| Ahorros — Dólares | `964:797` | 390×844 |
+| Ahorros — Fondo | `964:868` | 390×844 |
 | Ahorros — Dólares sin tipo de cambio | `722:869` | 390×844 |
 | Ahorros — leyendo | `722:454` | 390×844 |
 | Ahorros — sin sesión | `722:376` | 390×844 |

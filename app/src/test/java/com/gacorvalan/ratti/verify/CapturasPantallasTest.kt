@@ -8,7 +8,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.gacorvalan.ratti.ui.ahorros.AhorrosScreen
-import com.gacorvalan.ratti.ui.ahorros.ejemploConTipoDeCambio
+import com.gacorvalan.ratti.ui.ahorros.ClaveHito
+import com.gacorvalan.ratti.ui.ahorros.DetalleCasa
+import com.gacorvalan.ratti.ui.ahorros.DetalleColchon
+import com.gacorvalan.ratti.ui.ahorros.DetalleDolares
+import com.gacorvalan.ratti.ui.ahorros.DetalleFondo
+import com.gacorvalan.ratti.ui.ahorros.ejemploDiseno
 import com.gacorvalan.ratti.ui.historial.DatosHistorial
 import com.gacorvalan.ratti.ui.historial.HistorialContenido
 import com.gacorvalan.ratti.ui.inicio.ContenidoInicio
@@ -61,11 +66,41 @@ class CapturasPantallasTest {
     fun ahorros() {
         capturar("ahorros") {
             AhorrosScreen(
-                resumen = ejemploConTipoDeCambio(),
+                resumen = ejemploDiseno(),
                 onColchon = {},
                 onCasa = {},
                 onDolares = {},
+                onFondo = {},
+                festejo = ClaveHito("MUELAS", 25),
             )
+        }
+    }
+
+    @Test
+    fun ahorrosColchon() {
+        capturar("ahorros-colchon") {
+            DetalleColchon(ejemploDiseno(), onVolver = {})
+        }
+    }
+
+    @Test
+    fun ahorrosCasa() {
+        capturar("ahorros-casa") {
+            DetalleCasa(ejemploDiseno(), onVolver = {})
+        }
+    }
+
+    @Test
+    fun ahorrosDolares() {
+        capturar("ahorros-dolares") {
+            DetalleDolares(ejemploDiseno(), onFondo = {}, onVolver = {})
+        }
+    }
+
+    @Test
+    fun ahorrosFondo() {
+        capturar("ahorros-fondo") {
+            DetalleFondo(ejemploDiseno(), id = "MUELAS", onVolver = {})
         }
     }
 
