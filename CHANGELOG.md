@@ -1,5 +1,6 @@
 # Changelog
 
+- Release: un tag `v*` publica el APK firmado en GitHub Releases para que Obtainium actualice el celular.
 - Resumen de tarjeta: ordenar por Tipo agrupa con encabezado, cantidad y subtotal, y el grupo se pliega al toque (#41).
 - Ciclo: el workflow mueve las etiquetas 4 y 5 cuando el PR dice `Closes #N`.
 - Verificación: `scripts/verify.sh` corre tests, lint, el APK y capturas de ejemplo. El CI usa el mismo script.

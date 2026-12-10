@@ -7,13 +7,65 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// ID de cliente web. No es una contraseña, pero queda en la máquina. Ver docs/google-cloud.md.
-val googleWebClientId = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        file.inputStream().use(::load)
+fun env(name: String): String = providers.environmentVariable(name).orElse("").get()
+
+fun primeraLinea(value: String): String = value.trim().lineSequence().first().trim()
+
+fun googleWebClientId(): String {
+    val desdeEntorno = primeraLinea(env("GOOGLE_WEB_CLIENT_ID"))
+    if (desdeEntorno.isNotEmpty()) {
+        return desdeEntorno
     }
-}.getProperty("GOOGLE_WEB_CLIENT_ID").orEmpty().trim().lineSequence().first().trim()
+    val archivo = rootProject.file("local.properties")
+    if (!archivo.exists()) {
+        return ""
+    }
+    return primeraLinea(
+        Properties().apply { archivo.inputStream().use(::load) }
+            .getProperty("GOOGLE_WEB_CLIENT_ID")
+            .orEmpty(),
+    )
+}
+
+fun versionCodeRelease(): Int {
+    val raw = env("RATTI_VERSION_CODE").trim()
+    if (raw.isEmpty()) {
+        return 1
+    }
+    val code = raw.toIntOrNull()
+    if (code == null || code <= 0) {
+        error("RATTI_VERSION_CODE tiene que ser un entero mayor a 0. Llegó: $raw")
+    }
+    return code
+}
+
+fun versionNameRelease(): String {
+    val raw = env("RATTI_VERSION_NAME").trim()
+    if (raw.isEmpty()) {
+        return "0.1.0"
+    }
+    return raw
+}
+
+val rutaKeystore = env("RATTI_KEYSTORE_FILE").trim()
+val passwordKeystore = env("RATTI_KEYSTORE_PASSWORD")
+val aliasClave = env("RATTI_KEY_ALIAS").trim()
+val passwordClave = env("RATTI_KEY_PASSWORD")
+
+val releaseFirmado: Boolean = run {
+    val partes = listOf(rutaKeystore, passwordKeystore, aliasClave, passwordClave)
+    val presentes = partes.count { it.isNotEmpty() }
+    when {
+        presentes == 0 -> false
+        presentes < partes.size ->
+            error(
+                "Para firmar el release hacen falta RATTI_KEYSTORE_FILE, RATTI_KEYSTORE_PASSWORD, RATTI_KEY_ALIAS y RATTI_KEY_PASSWORD.",
+            )
+        !file(rutaKeystore).isFile ->
+            error("RATTI_KEYSTORE_FILE no es un archivo: $rutaKeystore")
+        else -> true
+    }
+}
 
 fun buildConfigString(value: String): String {
     val escaped = value
@@ -32,13 +84,27 @@ android {
         applicationId = "com.gacorvalan.ratti"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", buildConfigString(googleWebClientId))
+        versionCode = versionCodeRelease()
+        versionName = versionNameRelease()
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", buildConfigString(googleWebClientId()))
+    }
+
+    signingConfigs {
+        if (releaseFirmado) {
+            create("release") {
+                storeFile = file(rutaKeystore)
+                storePassword = passwordKeystore
+                keyAlias = aliasClave
+                keyPassword = passwordClave
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (releaseFirmado) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

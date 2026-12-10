@@ -29,6 +29,9 @@ render.experimental.xml
 *.jks
 *.keystore
 
+# APK de release armado por scripts/armar-release.sh
+dist/
+
 # Google Services (e.g. APIs or Firebase)
 google-services.json
 

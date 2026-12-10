@@ -86,6 +86,8 @@ Si la Terminal dice que no encuentra `keytool`, usá el que trae Android Studio:
 
 La clave de debug es distinta en cada Mac. Si más adelante compilás en otra máquina, sacá el SHA-1 de esa máquina y agregalo a este cliente, o creá otro cliente Android con el mismo paquete.
 
+El APK que se instala en el celular usa otra clave. Su SHA-1 no entra en este cliente. Creá un segundo cliente Android, con el mismo paquete `com.gacorvalan.ratti` y el SHA-1 de release. Los pasos están en [docs/releases.md](releases.md).
+
 ## 6. Cliente web
 
 El botón "Entrar con Google" necesita este ID. No es una contraseña. Igual no lo subas a git, así el repo no queda atado a tu proyecto.
@@ -104,7 +106,7 @@ El botón "Entrar con Google" necesita este ID. No es una contraseña. Igual no 
 | --- | --- |
 | Paquete `com.gacorvalan.ratti` | Solo en el cliente Android de Cloud Console |
 | SHA-1 | Solo en el cliente Android de Cloud Console |
-| ID de cliente web | En `local.properties`, en tu máquina |
+| ID de cliente web | En `local.properties`, en tu máquina. El release lo lee del secret `GOOGLE_WEB_CLIENT_ID` |
 | Secreto del cliente | En ningún lado |
 
 `local.properties` está al lado de `settings.gradle.kts` y ya está en `.gitignore`. Si no existe, crealo. Agregá esta línea, con tu ID en lugar del ejemplo:
