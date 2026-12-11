@@ -41,6 +41,11 @@ Colores de apoyo que aparecen en pantalla y no tienen swatch en Foundations:
 | White 85% | `#FFFFFFD9` | Texto “por día” sobre la tarjeta de saldo |
 | White 28% | `#FFFFFF47` | Track del semáforo sobre cobalto |
 | White 30% | `#FFFFFF` a 30% | Orbe decorativo sobre Visa / CardTile |
+| Ocio | `#C7C2FF` | Fondo del ícono de categoría Ocio |
+| Mascotas | `#FFCBA3` | Fondo del ícono de categoría Mascotas |
+| Salud | `#FFC2E0` | Fondo del ícono de categoría Salud |
+| Extraordinario | `#A8F0C0` | Fondo del ícono de categoría Extraordinario |
+| Otros | `#E3DDC8` | Fondo del ícono de categoría Otros |
 
 En las tiles de tarjeta, el nombre del banco va en Ink con **opacidad 0,7**.
 
@@ -83,13 +88,12 @@ Recetas realmente usadas (familia / peso / tamaño / interlineado):
 | 18 / 22 | Títulos de sección en Inicio v2 (“TUS TARJETAS”, “ÚLTIMOS CONSUMOS”, “TU CUENTA”) |
 | 20 / 24 | Título de NavHeader |
 | 18 / 22 | “GASTO VS TOPE” |
-| 16 / 18 | Marca de la tile (Visa/Amex) y letra del avatar |
+| 16 / 18 | Marca de la tile (Visa/Amex) |
 
 ### DM Sans Bold
 
 | Tamaño / interlínea | Uso |
 |---|---|
-| 21 / 21,8 | Inicial del badge de movimiento |
 | 17 / 24 | Importe de TxRow |
 | 17 / 22 | Título e importe de CuotaRow y de movimientos de ahorros |
 | 17 / 17,7 | Comercio en TxRow |
@@ -223,12 +227,36 @@ Cuatro variantes: `Active=Inicio` (`36:299`), `Active=Tarjetas` (`745:1616`), `A
 
 ### TxRow — `Moni / TxRow` (`26:279`)
 
-342×71. Horizontal, gap 12, padding 0 vertical / 12 horizontal, radio 15, fondo White. Variantes de badge: Teal, Pink, Orange, Lime, Cobalt.
+342×71. Horizontal, gap 12, padding 0 vertical / 12 horizontal, radio 15, fondo White.
 
-- Badge 46×46, radio 999. Inicial DM Sans Bold 21/21,8. En Cobalt la inicial es White; en el resto, Ink
+El círculo es `Ratti / Icono de categoría` (`1003:125`), de 46×46 y radio 999, con el glifo de 22×22 centrado. El color lo fija la categoría de la planilla. El trazo exportado mide 1,83333, con puntas y uniones redondas, igual que la tab bar. La lámina `1003:6114` dice «trazo 2». El SVG del componente usa un viewport de 22 y el trazo queda en 1,83333. El código usa ese SVG.
+
+`Moni / TxRow Etiqueta` (`473:781`) usa el mismo círculo. La pastilla lima (FIJO, SUSCRIPCIÓN, CUOTA, CONSUMO) y el texto de al lado quedan como estaban. La pestaña Cuotas (`Moni / CuotaRow`) no tiene círculo. `CategoryRow` del historial tampoco.
+
 - Comercio: DM Sans Bold 17/17,7
 - Categoría/fecha: DM Sans Medium 11/11,4
 - Importe: DM Sans Bold 17/24, alineado a la derecha
+
+#### Variantes de `Ratti / Icono de categoría` (`1003:125`)
+
+Leídas el 11/12/2026 junto con la lámina `1003:6114`. `get_variable_defs` en `1003:125` devolvió `{}`: los hex están en el nodo. Donde el hex ya existe en Foundations, el código usa ese token.
+
+La categoría sale del texto de la planilla. Se compara sin mayúsculas, sin tildes y con los espacios colapsados. `Casa/hogar` y `Casa y hogar` son la misma variante. Si el texto viene vacío o no está en la tabla, va Genérico. `Otros` es una categoría propia, distinta del respaldo.
+
+| Variante | Planilla | Fondo | Ícono | Nodo |
+|---|---|---|---|---|
+| Súper | SUPER | Lime `#DFFF42` | carrito, `#101013` | `1003:126` |
+| Transporte | TRANSPORTE | Tangerine `#FF9C50` | auto, `#101013` | `1003:131` |
+| Comida fuera | COMIDA FUERA | Pink `#FF6FBA` | cubiertos, `#101013` | `1003:137` |
+| Suscripciones | SUSCRIPCIONES | Cobalt `#2C3CFA` | flechas, `#FFFFFF` | `1003:142` |
+| Ocio | OCIO | `#C7C2FF` | ticket, `#101013` | `1003:148` |
+| Casa y hogar | CASA/HOGAR | Teal `#72E6EC` | casa, `#101013` | `1003:154` |
+| Mascotas | MASCOTAS | `#FFCBA3` | huella, `#101013` | `1003:158` |
+| Salud | SALUD | `#FFC2E0` | corazón con pulso, `#101013` | `1003:164` |
+| Fijos | FIJOS | Ink `#101013` | recibo, `#DFFF42` | `1003:168` |
+| Extraordinario | EXTRAORDINARIO | `#A8F0C0` | rayo, `#101013` | `1003:173` |
+| Otros | OTROS | `#E3DDC8` | etiqueta, `#101013` | `1003:176` |
+| Genérico | cualquier otra, o vacía | White, borde 1,5 `#101013` al 14% | etiqueta, `#101013` al 60% | `1003:180` |
 
 ### SegmentedControl — `Moni / SegmentedControl` (`473:759`, variante de 3)
 
@@ -514,7 +542,10 @@ Arranque con sesión `180:657`: la leyenda gris es una nota de diseño, no es UI
 | Foundations | `37:801` | 780×1510 |
 | Moni / TabBar | `36:298` | variante 239×67, cuatro ítems |
 | Moni / CardTile | `26:264` | variante 252×94 |
-| Moni / TxRow | `26:279` | variante 342×71 |
+| Moni / TxRow | `26:279` | variante 342×71, con ícono de categoría |
+| Moni / TxRow Etiqueta | `473:781` | 342×71, pastilla + ícono de categoría |
+| Ratti / Icono de categoría | `1003:125` | 12 variantes, círculo 46 |
+| Íconos por categoría · #45 | `1003:6114` | referencia de colores |
 | Moni / NavHeader | `36:315` | 390×52 |
 | Moni / StatusBar | `36:375` | 390×44 |
 | Moni / SegmentedControl | `473:759` | variante de 3, 342×44 |
@@ -553,3 +584,4 @@ Relecturas de solo consulta el 18 y el 24 de noviembre de 2026, y de las página
 - Las medidas de las pantallas existentes (sección 6) vienen de la lectura del 18/11; Inicio v2 y sus estados se leyeron directamente el 24/11.
 - En Ahorros y sus detalles, el home indicator no reportó opacidad 30% (en el resto sí).
 - En la tile Amex de Inicio el campo Banco está vacío.
+- El 11/12/2026 se leyeron `1003:125`, `1003:6114`, `26:279`, `473:781`, `170:512`, `725:610`, `476:707`, `724:94`, `975:1910` y `975:2224`. `get_variable_defs` de `1003:125` devolvió `{}`. El círculo de la fila es el ícono de categoría.

@@ -9,7 +9,7 @@ import com.gacorvalan.ratti.datos.modelo.FijoTarjeta
 import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
 import com.gacorvalan.ratti.datos.modelo.ResumenCiclo
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
-import com.gacorvalan.ratti.ui.inicio.ColorConsumo
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
 import com.gacorvalan.ratti.ui.inicio.ColorTarjeta
 import com.gacorvalan.ratti.ui.inicio.inicioDe
 import com.gacorvalan.ratti.ui.inicio.pesos
@@ -44,10 +44,17 @@ class MapaDetalleTest {
             listOf("SUPER · HOY", "COMIDA FUERA · AYER", "SUPER · 8 NOV", "SALUD"),
             detalle.consumos.map { it.meta },
         )
-        assertEquals(listOf("J", "R", "C", "F"), detalle.consumos.map { it.inicial })
+        assertEquals(
+            listOf(
+                CategoriaGasto.Super,
+                CategoriaGasto.ComidaFuera,
+                CategoriaGasto.Super,
+                CategoriaGasto.Salud,
+            ),
+            detalle.consumos.map { it.rubro },
+        )
         assertEquals(48_320L, detalle.consumos[0].monto)
         assertEquals("$48.320", pesos(detalle.consumos[0].monto))
-        assertEquals(ColorConsumo.Lima, detalle.consumos[3].color)
         assertTrue(detalle.consumos.none { it.meta.contains("2026") })
 
         assertEquals("TV Samsung", detalle.cuotas[0].descripcion)
@@ -83,6 +90,7 @@ class MapaDetalleTest {
         assertEquals("Noviembre, cierra el 26/11", todos.ciclo)
         assertEquals(listOf("Jumbo", "YPF", "Rappi", "Coto", "Farmacity"), todos.consumos.map { it.comercio })
         assertEquals("NAFTA · HOY", todos.consumos[1].meta)
+        assertEquals(CategoriaGasto.Generico, todos.consumos[1].rubro)
         assertEquals("COMIDA FUERA · AYER", todos.consumos[2].meta)
         assertFalse(todos.ciclo.contains("2026-11"))
     }
@@ -120,6 +128,10 @@ class MapaDetalleTest {
         assertEquals("~26/11", metaDe(detalle.resumen.first { it.tipo == TipoItem.Suscripcion }))
         assertEquals("05/11 · 2 de 6", metaDe(detalle.resumen.first { it.tipo == TipoItem.Cuota }))
         assertEquals("20/11 · Super", metaDe(detalle.resumen.first { it.tipo == TipoItem.Consumo }))
+        assertEquals(CategoriaGasto.CasaHogar, detalle.resumen.first { it.titulo == "Luz ejemplo" }.rubro)
+        assertEquals(CategoriaGasto.Suscripciones, detalle.resumen.first { it.tipo == TipoItem.Suscripcion }.rubro)
+        assertEquals(CategoriaGasto.CasaHogar, detalle.resumen.first { it.tipo == TipoItem.Cuota }.rubro)
+        assertEquals(CategoriaGasto.Super, detalle.resumen.first { it.tipo == TipoItem.Consumo }.rubro)
         assertTrue(detalle.resumen.none { it.titulo == "Baja ejemplo" })
     }
 

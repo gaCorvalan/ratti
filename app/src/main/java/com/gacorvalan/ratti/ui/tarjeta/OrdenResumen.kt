@@ -1,6 +1,7 @@
 package com.gacorvalan.ratti.ui.tarjeta
 
 import com.gacorvalan.ratti.datos.normalizar
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
 import java.time.LocalDate
 import java.util.Locale
 
@@ -31,8 +32,7 @@ internal data class ItemResumen(
     val categoria: String,
     /** "3 de 6", solo en cuotas. */
     val avance: String?,
-    val inicial: String,
-    val color: com.gacorvalan.ratti.ui.inicio.ColorConsumo,
+    val rubro: CategoriaGasto,
 )
 
 internal sealed interface BloqueResumen {

@@ -1,5 +1,7 @@
 package com.gacorvalan.ratti.ui.inicio
 
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
+
 /**
  * Lo que pinta Inicio.
  * [teQuedan] es el neto de la planilla. Si viene null, se calcula como tope menos usado
@@ -70,8 +72,5 @@ data class ConsumoInicio(
     val comercio: String,
     val categoria: String,
     val monto: Long,
-    val inicial: String,
-    val color: ColorConsumo,
+    val rubro: CategoriaGasto,
 )
-
-enum class ColorConsumo { Teal, Rosa, Naranja, Lima, Cobalto }

@@ -1,6 +1,6 @@
 package com.gacorvalan.ratti.ui.tarjeta
 
-import com.gacorvalan.ratti.ui.inicio.ColorConsumo
+import com.gacorvalan.ratti.ui.categoria.categoriaDe
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -241,7 +241,6 @@ class OrdenResumenTest {
         aproximada = aproximada,
         categoria = categoria,
         avance = avance,
-        inicial = titulo.take(1),
-        color = ColorConsumo.Teal,
+        rubro = categoriaDe(categoria),
     )
 }
