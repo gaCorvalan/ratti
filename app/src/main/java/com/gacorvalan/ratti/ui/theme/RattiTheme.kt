@@ -28,6 +28,13 @@ object RattiColor {
     val Tangerine = Color(0xFFFF9C50)
     val Teal = Color(0xFF72E6EC)
     val White = Color(0xFFFFFFFF)
+
+    /** Fondos de `Ratti / Icono de categoría` (`1003:125`) que no están en Foundations. */
+    val Ocio = Color(0xFFC7C2FF)
+    val Mascotas = Color(0xFFFFCBA3)
+    val Salud = Color(0xFFFFC2E0)
+    val Extraordinario = Color(0xFFA8F0C0)
+    val Otros = Color(0xFFE3DDC8)
     val Danger = Color(0xFFE0243A)
 
     /** Track del semáforo de saldo. Negro al 28%. */
@@ -177,7 +184,6 @@ object RattiType {
     val chartTitle = archivo(18f, 22f)
     val tileBrand = archivo(16f, 18f)
 
-    val badgeInitial = dm(FontWeight.Bold, 21f, 21.8f)
     val txAmount = dm(FontWeight.Bold, 17f, 24f)
     val rowTitle = dm(FontWeight.Bold, 17f, 22f)
     val merchant = dm(FontWeight.Bold, 17f, 17.7f)

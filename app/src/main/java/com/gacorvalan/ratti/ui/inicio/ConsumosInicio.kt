@@ -5,15 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,15 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gacorvalan.ratti.R
+import com.gacorvalan.ratti.ui.categoria.IconoCategoria
 import com.gacorvalan.ratti.ui.theme.RattiColor
 import com.gacorvalan.ratti.ui.theme.RattiRadius
 import com.gacorvalan.ratti.ui.theme.RattiSpace
@@ -113,14 +109,6 @@ internal fun BotonVerTodos(
 
 @Composable
 private fun FilaConsumo(consumo: ConsumoInicio) {
-    val fondo = when (consumo.color) {
-        ColorConsumo.Teal -> RattiColor.Teal
-        ColorConsumo.Rosa -> RattiColor.Pink
-        ColorConsumo.Naranja -> RattiColor.Tangerine
-        ColorConsumo.Lima -> RattiColor.Lime
-        ColorConsumo.Cobalto -> RattiColor.Cobalt
-    }
-    val tinta = if (consumo.color == ColorConsumo.Cobalto) RattiColor.White else RattiColor.Ink
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -131,7 +119,7 @@ private fun FilaConsumo(consumo: ConsumoInicio) {
         horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BoxInicial(inicial = consumo.inicial, fondo = fondo, tinta = tinta)
+        IconoCategoria(consumo.rubro)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -157,27 +145,6 @@ private fun FilaConsumo(consumo: ConsumoInicio) {
             color = RattiColor.Ink,
             maxLines = 1,
             softWrap = false,
-        )
-    }
-}
-
-@Composable
-private fun BoxInicial(
-    inicial: String,
-    fondo: Color,
-    tinta: Color,
-) {
-    Box(
-        modifier = Modifier
-            .size(46.dp)
-            .background(fondo, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = inicial,
-            style = RattiType.badgeInitial,
-            color = tinta,
-            textAlign = TextAlign.Center,
         )
     }
 }

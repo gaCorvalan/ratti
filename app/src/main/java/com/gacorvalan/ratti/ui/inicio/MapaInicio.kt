@@ -3,6 +3,7 @@ package com.gacorvalan.ratti.ui.inicio
 import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
 import com.gacorvalan.ratti.datos.modelo.Movimiento
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
+import com.gacorvalan.ratti.ui.categoria.categoriaDe
 import java.util.Locale
 
 /**
@@ -54,14 +55,8 @@ private fun Movimiento.aInicio(indice: Int) = ConsumoInicio(
     comercio = comercio.trim().ifBlank { "Sin comercio" },
     categoria = categoria.trim().uppercase(Locale.forLanguageTag("es-AR")).ifBlank { "SIN CATEGORÍA" },
     monto = pesosEnteros(monto),
-    inicial = inicialDe(comercio),
-    color = COLORES_CONSUMO[indice % COLORES_CONSUMO.size],
+    rubro = categoriaDe(categoria),
 )
-
-private fun inicialDe(comercio: String): String {
-    val letra = comercio.trim().firstOrNull { it.isLetterOrDigit() } ?: return "·"
-    return letra.uppercase(Locale.forLanguageTag("es-AR"))
-}
 
 private fun fechaCorta(dia: Int, mes: Int): String {
     val d = dia.toString().padStart(2, '0')
@@ -70,11 +65,3 @@ private fun fechaCorta(dia: Int, mes: Int): String {
 }
 
 private const val ULTIMOS = 3
-
-private val COLORES_CONSUMO = listOf(
-    ColorConsumo.Teal,
-    ColorConsumo.Rosa,
-    ColorConsumo.Naranja,
-    ColorConsumo.Lima,
-    ColorConsumo.Cobalto,
-)
