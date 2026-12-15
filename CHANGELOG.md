@@ -1,6 +1,6 @@
 # Changelog
 
-- Filas de gastos: el círculo muestra el ícono y el color de la categoría, y lo desconocido cae en el genérico (#45).
+- Historial: el ahorro del mes, la cuenta del ticket, cambiar de mes y comparar con otro. En Inicio, la tarjeta negra muestra ese ahorro (#47, #48).
 - Ciclo: el workflow mueve las etiquetas 4 y 5 cuando el PR dice `Closes #N`.
 - Verificación: `scripts/verify.sh` corre tests, lint, el APK y capturas de ejemplo. El CI usa el mismo script.
 - CI: GitHub corre los tests de unidad y el lint en cada pull request y en cada push a main.

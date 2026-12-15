@@ -15,6 +15,7 @@ data class CicloHistorial(
     val tope: Long,
     val actual: Boolean,
     val categorias: List<CategoriaHistorial>,
+    val ahorro: AhorroCiclo = AhorroCiclo(),
 ) {
     /** "Noviembre, cierra el 26/11". Sin fecha, queda el nombre del mes. */
     val frase: String
@@ -40,6 +41,26 @@ data class CategoriaHistorial(
     val nombre: String,
     val monto: Long,
 )
+
+/**
+ * Montos del ticket. Nulo es celda vacía, nunca un cero inventado.
+ * [ahorroArs] puede ser negativo: ese mes faltó plata.
+ */
+data class AhorroCiclo(
+    val sueldoArs: Long? = null,
+    val sueldoUsdc: Long? = null,
+    val alquiler: Long? = null,
+    val tarjetas: Long? = null,
+    val imprevistos: Long? = null,
+    val ahorroArs: Long? = null,
+    val ahorroUsdc: Long? = null,
+    val otrosArs: Long? = null,
+    val otrosUsdc: Long? = null,
+) {
+    val sinDato: Boolean get() = ahorroArs == null && ahorroUsdc == null
+
+    val faltante: Boolean get() = ahorroArs != null && ahorroArs < 0L
+}
 
 /** Cómo se pinta el mes: el que se pasó del tope gana sobre el actual. */
 enum class TonoMes { Actual, Normal, Excedido }

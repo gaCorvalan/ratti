@@ -163,5 +163,88 @@ class HistorialTest {
         assertEquals("MARZO", pastillaCiclo(ciclo.mes, ciclo.cierre))
         assertEquals(TonoMes.Normal, ciclo.tono)
         assertTrue(ciclo.categorias.isEmpty())
+        assertTrue(ciclo.ahorro.sinDato)
+    }
+
+    @Test
+    fun elAhorroSeMuestraComoVieneYElVacioNoEsCero() {
+        val octubre = ciclos.first { it.mes == "Octubre" }
+        val agosto = ciclos.first { it.mes == "Agosto" }
+        assertEquals("Ahorraste hasta hoy $450.000 + 600 USDC", textoLineaAhorro(noviembre))
+        assertEquals(null, textoFaltante(noviembre))
+        assertEquals("Ahorraste $380.000 + 590 USDC", textoLineaAhorro(octubre))
+        assertEquals(null, textoLineaAhorro(septiembre))
+        assertEquals("Este mes faltaron $90.000", textoFaltante(septiembre))
+        assertEquals("Ahorro: sin dato en la planilla", textoLineaAhorro(agosto))
+        assertEquals(null, textoFaltante(agosto))
+
+        val ticket = ticketDe(noviembre)
+        assertEquals("$1.500.000 + 650 USDC", ticket.sueldo)
+        assertEquals("− Tarjetas de octubre", ticket.etiquetaTarjetas)
+        assertEquals("$50.000 + 50 USDC", ticket.otros)
+        assertEquals("Ahorraste", ticket.etiquetaResultado)
+        assertEquals("$450.000 + 600 USDC", ticket.resultado)
+        assertEquals(null, ticket.nota)
+
+        val faltante = ticketDe(septiembre)
+        assertEquals("Este mes faltaron", faltante.etiquetaResultado)
+        assertEquals("$90.000", faltante.resultado)
+        assertEquals("En dólares ahorraste 590 USDC.", faltante.nota)
+        assertEquals("sin dato", ticketDe(agosto).sueldo)
+    }
+
+    @Test
+    fun compararUsaElGastoDelOtroMesYEscondeElAhorroSinDato() {
+        val octubre = ciclos.first { it.mes == "Octubre" }
+        val agosto = ciclos.first { it.mes == "Agosto" }
+        val contraOctubre = compararMeses(noviembre, octubre)
+        assertEquals(-166_251L, contraOctubre.diferenciaGasto)
+        assertEquals("−$166.251", textoDiferencia(contraOctubre.diferenciaGasto))
+        assertEquals("14,0% menos que en Octubre", contraOctubre.fraseGasto)
+        assertTrue(contraOctubre.mostrarAhorro)
+        assertEquals(70_000L, contraOctubre.diferenciaAhorroArs)
+        assertEquals(10L, contraOctubre.diferenciaAhorroUsdc)
+        assertEquals("Ahorraste más que en Octubre", contraOctubre.fraseAhorro)
+        assertEquals("Fijos", contraOctubre.categorias.first().nombre)
+        assertEquals(2_400L, contraOctubre.categorias.first().diferencia)
+
+        val sinDato = compararMeses(noviembre, agosto)
+        assertFalse(sinDato.mostrarAhorro)
+
+        val mismo = compararMeses(octubre, octubre)
+        assertEquals("Mismo gasto", mismo.fraseGasto)
+        assertEquals("Mismo ahorro", mismo.fraseAhorro)
+
+        val sinPorcentaje = compararMeses(noviembre, octubre.copy(gasto = 0L, categorias = emptyList()))
+        assertEquals("más que en Octubre", sinPorcentaje.fraseGasto)
+
+        assertEquals("octubre", cicloParaComparar(ciclos, "noviembre")?.id)
+        assertEquals("julio", cicloParaComparar(ciclos, "junio")?.id)
+        assertEquals(null, cicloParaComparar(listOf(noviembre), "noviembre"))
+    }
+
+    @Test
+    fun unAhorroNegativoDeLaPlanillaNoSeVuelveCero() {
+        val ciclo = ciclosDe(
+            meses = listOf(
+                MesHistorial(
+                    codigo = "2026-09",
+                    nombreMes = "Septiembre",
+                    cierre = LocalDate.of(2026, 9, 26),
+                    estado = "cerrado",
+                    gasto = 10.0,
+                    tope = 100.0,
+                    categorias = emptyList(),
+                    ahorro = com.gacorvalan.ratti.datos.modelo.AhorroDelMes(
+                        ahorroArs = -90_000.4,
+                        ahorroUsdc = Double.NaN,
+                    ),
+                ),
+            ),
+            codigoActual = "2026-11",
+        ).single()
+        assertEquals(-90_000L, ciclo.ahorro.ahorroArs)
+        assertEquals(null, ciclo.ahorro.ahorroUsdc)
+        assertTrue(ciclo.ahorro.faltante)
     }
 }

@@ -1,5 +1,6 @@
 package com.gacorvalan.ratti.datos
 
+import com.gacorvalan.ratti.datos.modelo.AhorroDelMes
 import com.gacorvalan.ratti.datos.modelo.GastoCategoria
 import com.gacorvalan.ratti.datos.modelo.MesHistorial
 
@@ -56,6 +57,7 @@ internal fun interpretarHistorial(
         }
         val neto = tabla.numero(fila, colNeto)
         val bruto = tabla.numero(fila, colBruto)
+        val (otrosArs, otrosUsdc) = otrosDebitos(tabla, fila)
         MesHistorial(
             codigo = codigo,
             nombreMes = nombreDeCodigo(codigo),
@@ -65,9 +67,42 @@ internal fun interpretarHistorial(
             tope = tabla.numero(fila, colTope) ?: 0.0,
             categorias = montos,
             inicio = tabla.fecha(fila, colInicio),
+            ahorro = AhorroDelMes(
+                sueldoArs = tabla.numero(fila, tabla.columna("sueldo ars")),
+                sueldoUsdc = tabla.numero(fila, tabla.columna("sueldo usdc")),
+                alquiler = tabla.numero(fila, tabla.columna("alquiler parte")),
+                tarjetas = tabla.numero(fila, tabla.columna("tarjetas pagadas (ciclo anterior)")),
+                imprevistos = tabla.numero(fila, tabla.columna("imprevistos de ahorros")),
+                ahorroArs = tabla.numero(fila, tabla.columna("ahorro del mes ars")),
+                ahorroUsdc = tabla.numero(fila, tabla.columna("ahorro del mes usdc")),
+                otrosArs = otrosArs,
+                otrosUsdc = otrosUsdc,
+            ),
         )
     }.sortedBy { it.codigo }
 }
+
+/**
+ * «Otros débitos del mes (extra)» es una sola columna.
+ * Un número es pesos. Si el texto trae USDC, se parten las dos monedas.
+ */
+private fun otrosDebitos(tabla: Tabla, fila: List<ValorCrudo?>): Pair<Double?, Double?> {
+    val columna = tabla.columna("otros debitos del mes (extra)") ?: return null to null
+    val valor = fila.getOrNull(columna)
+    val texto = textoPlano(valor)
+    if (texto != null && "usdc" in normalizar(texto)) {
+        val partes = texto.split('+', '＋')
+        val pesos = partes.getOrNull(0)?.let(::numeroSinMoneda)
+        val dolares = partes.drop(1).firstOrNull()?.let(::numeroSinMoneda)
+            ?: if (partes.size == 1) numeroSinMoneda(texto) else null
+        return if (partes.size >= 2) pesos to dolares else null to dolares
+    }
+    return numeroDe(valor) to null
+}
+
+/** El parser compartido deja la C de USDC. Acá se saca la palabra antes de leer el número. */
+private fun numeroSinMoneda(texto: String): Double? =
+    parsearNumeroArgentino(texto.replace(Regex("(?i)usdc"), ""))
 
 private fun categoriasDelResumen(grilla: Grilla): List<GastoCategoria> {
     val tabla = grilla.tabla("categoria", "total") ?: return emptyList()

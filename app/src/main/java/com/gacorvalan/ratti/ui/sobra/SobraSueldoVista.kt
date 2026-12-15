@@ -65,6 +65,8 @@ internal data class SobraSueldoVista(
     val sobraSiguiente: Long?,
     val sobraAnterior: Long?,
     val gastosConocidos: Long?,
+    /** Ahorro del mes ARS del ciclo que se está mirando. Vacío en la planilla queda nulo. */
+    val ahorroDelMesArs: Long? = null,
 ) {
     val mesActual: String get() = nombreMes(YearMonth.from(cierre))
     val mesSiguiente: String get() = nombreMes(YearMonth.from(cierre).plusMonths(1))
@@ -211,6 +213,11 @@ internal fun sobraSueldoDe(
         sobraSiguiente = mainAmount,
         sobraAnterior = previousAmount,
         gastosConocidos = gastosConocidos,
+        ahorroDelMesArs = finanzas.historial
+            .firstOrNull { it.codigo == ciclo.codigo }
+            ?.ahorro?.ahorroArs
+            ?.takeIf { it.isFinite() }
+            ?.let(::pesosEnteros),
     )
 }
 
@@ -393,5 +400,6 @@ internal fun sobraEjemploPreview(): SobraSueldoVista {
         sobraSiguiente = 1_516_742L,
         sobraAnterior = 703_404L,
         gastosConocidos = 1_106_980L,
+        ahorroDelMesArs = 900_000L,
     )
 }

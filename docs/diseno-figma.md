@@ -585,3 +585,4 @@ Relecturas de solo consulta el 18 y el 24 de noviembre de 2026, y de las página
 - En Ahorros y sus detalles, el home indicator no reportó opacidad 30% (en el resto sí).
 - En la tile Amex de Inicio el campo Banco está vacío.
 - El 11/12/2026 se leyeron `1003:125`, `1003:6114`, `26:279`, `473:781`, `170:512`, `725:610`, `476:707`, `724:94`, `975:1910` y `975:2224`. `get_variable_defs` de `1003:125` devolvió `{}`. El círculo de la fila es el ícono de categoría.
+- El 15/12/2026 se leyeron los nodos de ahorro y comparar en UX v1: lista `1134:991`, detalle `1091:335`, hoja `1134:1074`, elegir para comparar `1091:437`, resultado `1091:563`, negativo `1134:1242`, reglas `1134:1521` y `1098:607`, componentes `1131:304`, Inicio `170:512` e Inicio sin dato `1172:1287`. Los hex que ya estaban en Foundations se mapearon a `RattiColor`. El filete `#E7E2D8`, el velo `#101013` al 42% y el fondo del título al 8% no están en Foundations y quedan locales.

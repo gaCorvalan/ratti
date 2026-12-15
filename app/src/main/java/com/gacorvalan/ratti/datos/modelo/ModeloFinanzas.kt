@@ -109,6 +109,22 @@ internal data class GastoCategoria(
     val monto: Double,
 )
 
+/**
+ * Cuenta del mes en Historial, columnas al lado de Ciclo.
+ * Una celda vacía queda nula: no es cero. Ratti no calcula el ahorro.
+ */
+internal data class AhorroDelMes(
+    val sueldoArs: Double? = null,
+    val sueldoUsdc: Double? = null,
+    val alquiler: Double? = null,
+    val tarjetas: Double? = null,
+    val imprevistos: Double? = null,
+    val ahorroArs: Double? = null,
+    val ahorroUsdc: Double? = null,
+    val otrosArs: Double? = null,
+    val otrosUsdc: Double? = null,
+)
+
 internal data class MesHistorial(
     val codigo: String,
     val nombreMes: String,
@@ -119,6 +135,7 @@ internal data class MesHistorial(
     val categorias: List<GastoCategoria>,
     /** Primer día de ese ciclo, si la columna Inicio lo trae. */
     val inicio: LocalDate? = null,
+    val ahorro: AhorroDelMes = AhorroDelMes(),
 )
 
 internal data class Ahorros(

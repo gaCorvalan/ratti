@@ -19,3 +19,4 @@
 14. **Tarjetas accesibles** — hecho. Pestaña propia y deslizar la tarjeta de arriba (#34).
 15. **Plegar por tipo en Tarjetas** — hecho. En Resumen, ordenar por Tipo agrupa con encabezado, cantidad y subtotal, y se pliega al toque (#41).
 16. **Íconos por categoría** — hecho. Inicio, VER TODOS y el resumen y los consumos de la tarjeta usan el ícono de la categoría. Cuotas e Historial no cambian (#45).
+17. **Ahorro del mes y comparar** — hecho. El historial muestra el ahorro que viene en la planilla, la cuenta del ticket, el cambio de mes y la comparación. La tarjeta negra del Inicio usa el ahorro en pesos del ciclo actual (#47, #48).

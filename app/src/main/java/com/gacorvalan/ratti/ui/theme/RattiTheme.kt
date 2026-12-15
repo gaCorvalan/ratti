@@ -182,6 +182,7 @@ object RattiType {
     val sectionTitle = archivo(22f, 24f)
     val navTitle = archivo(20f, 24f)
     val chartTitle = archivo(18f, 22f)
+    val ticketResultado = archivo(15f, 18f)
     val tileBrand = archivo(16f, 18f)
 
     val txAmount = dm(FontWeight.Bold, 17f, 24f)
