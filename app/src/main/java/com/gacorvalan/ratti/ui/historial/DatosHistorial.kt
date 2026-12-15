@@ -26,6 +26,17 @@ internal object DatosHistorial {
                 CategoriaHistorial("Otros", 33_284L),
                 CategoriaHistorial("Salud", 28_740L),
             ),
+            ahorro = AhorroCiclo(
+                sueldoArs = 1_500_000L,
+                sueldoUsdc = 650L,
+                alquiler = 500_000L,
+                tarjetas = 400_000L,
+                imprevistos = 100_000L,
+                ahorroArs = 450_000L,
+                ahorroUsdc = 600L,
+                otrosArs = 50_000L,
+                otrosUsdc = 50L,
+            ),
         ),
         CicloHistorial(
             id = "octubre",
@@ -42,6 +53,7 @@ internal object DatosHistorial {
                 CategoriaHistorial("Comida fuera", 127_000L),
                 CategoriaHistorial("Otros", 100_000L),
             ),
+            ahorro = AhorroCiclo(ahorroArs = 380_000L, ahorroUsdc = 590L),
         ),
         CicloHistorial(
             id = "septiembre",
@@ -57,6 +69,17 @@ internal object DatosHistorial {
                 CategoriaHistorial("Transporte", 150_000L),
                 CategoriaHistorial("Comida fuera", 142_000L),
                 CategoriaHistorial("Otros", 150_000L),
+            ),
+            ahorro = AhorroCiclo(
+                sueldoArs = 1_400_000L,
+                sueldoUsdc = 650L,
+                alquiler = 500_000L,
+                tarjetas = 850_000L,
+                imprevistos = 100_000L,
+                ahorroArs = -90_000L,
+                ahorroUsdc = 590L,
+                otrosArs = 40_000L,
+                otrosUsdc = 60L,
             ),
         ),
         CicloHistorial(
@@ -90,6 +113,7 @@ internal object DatosHistorial {
                 CategoriaHistorial("Transporte", 150_000L),
                 CategoriaHistorial("Comida fuera", 130_000L),
             ),
+            ahorro = AhorroCiclo(ahorroArs = 350_000L, ahorroUsdc = 600L),
         ),
         CicloHistorial(
             id = "junio",
@@ -106,6 +130,7 @@ internal object DatosHistorial {
                 CategoriaHistorial("Casa/hogar", 125_000L),
                 CategoriaHistorial("Otros", 160_000L),
             ),
+            ahorro = AhorroCiclo(ahorroArs = 330_000L, ahorroUsdc = 590L),
         ),
     )
 }

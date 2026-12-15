@@ -142,26 +142,74 @@ private fun HistorialAviso(
 internal fun HistorialContenido(
     ciclos: List<CicloHistorial>,
     modifier: Modifier = Modifier,
+    mesInicial: String? = null,
+    compararInicial: String? = null,
 ) {
-    var seleccionado by rememberSaveable { mutableStateOf<String?>(null) }
+    var seleccionado by rememberSaveable { mutableStateOf(mesInicial) }
+    var comparando by rememberSaveable { mutableStateOf(compararInicial) }
+    var hoja by rememberSaveable { mutableStateOf<String?>(null) }
     val ciclo = ciclos.firstOrNull { it.id == seleccionado }
-    BackHandler(enabled = ciclo != null) {
-        seleccionado = null
+    val otro = ciclos.firstOrNull { it.id == comparando }
+    BackHandler(enabled = hoja != null || otro != null || ciclo != null) {
+        when {
+            hoja != null -> hoja = null
+            otro != null -> comparando = null
+            else -> seleccionado = null
+        }
     }
-    if (ciclo == null) {
-        ListaHistorial(
+    when {
+        ciclo == null -> ListaHistorial(
             ciclos = ciclos,
             onMes = { seleccionado = it },
             modifier = modifier,
         )
-    } else {
-        DetalleCiclo(
+        otro != null -> CompararMeses(
+            abierto = ciclo,
+            comparado = otro,
+            onVolver = { comparando = null },
+            onCambiar = { hoja = HOJA_COMPARAR },
+            modifier = modifier,
+        )
+        else -> DetalleCiclo(
             ciclo = ciclo,
+            puedeComparar = puedeComparar(ciclos),
             onVolver = { seleccionado = null },
+            onElegirMes = { hoja = HOJA_MES },
+            onComparar = { hoja = HOJA_COMPARAR },
             modifier = modifier,
         )
     }
+    if (hoja == HOJA_MES && ciclo != null) {
+        HojaElegirMes(
+            ciclos = ciclos,
+            elegidoId = ciclo.id,
+            onElegir = {
+                seleccionado = it
+                comparando = null
+                hoja = null
+            },
+            onCerrar = { hoja = null },
+        )
+    }
+    if (hoja == HOJA_COMPARAR && ciclo != null) {
+        val sugerido = comparando ?: cicloParaComparar(ciclos, ciclo.id)?.id
+        if (sugerido != null) {
+            HojaElegirComparacion(
+                ciclos = ciclos,
+                referencia = ciclo,
+                elegidoId = sugerido,
+                onConfirmar = {
+                    comparando = it
+                    hoja = null
+                },
+                onCerrar = { hoja = null },
+            )
+        }
+    }
 }
+
+private const val HOJA_MES = "mes"
+private const val HOJA_COMPARAR = "comparar"
 
 @Composable
 private fun ListaHistorial(
@@ -334,57 +382,87 @@ private fun BarraMes(
 }
 
 @Composable
-private fun FilaMes(
+internal fun FilaMes(
     ciclo: CicloHistorial,
     onClick: () -> Unit,
+    elegido: Boolean = false,
 ) {
-    Row(
+    val cifra = if (elegido) RattiColor.Ink else colorCifra(ciclo.tono)
+    val linea = textoLineaAhorro(ciclo)
+    val faltante = textoFaltante(ciclo)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
             .clip(RoundedCornerShape(RattiRadius.row))
-            .background(fondoMes(ciclo.tono))
+            .background(if (elegido) RattiColor.Lime else fondoMes(ciclo.tono))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = RattiSpace.rowPadding)
+            .padding(RattiSpace.rowPadding)
             .semantics { contentDescription = descripcionMes(ciclo) },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = ciclo.mes,
-            modifier = Modifier.weight(1f),
-            style = RattiType.monthAmount,
-            color = RattiColor.Ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = pesos(ciclo.gasto),
-            style = RattiType.monthAmount,
-            color = colorCifra(ciclo.tono),
-            maxLines = 1,
-        )
-        Text(
-            text = textoPorcentajeTope(ciclo),
-            style = RattiType.segment,
-            color = colorCifra(ciclo.tono),
-            maxLines = 1,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = ciclo.mes,
+                modifier = Modifier.weight(1f),
+                style = RattiType.monthAmount,
+                color = RattiColor.Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = pesos(ciclo.gasto),
+                style = RattiType.monthAmount,
+                color = cifra,
+                maxLines = 1,
+            )
+            Text(
+                text = textoPorcentajeTope(ciclo),
+                style = RattiType.segment,
+                color = cifra,
+                maxLines = 1,
+            )
+        }
+        if (linea != null) {
+            Text(
+                text = linea,
+                style = RattiType.heroSubtitle,
+                color = RattiColor.Ink72,
+            )
+        }
+        if (faltante != null) {
+            Text(
+                text = faltante,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(RattiRadius.full))
+                    .background(RattiColor.Pink)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                style = RattiType.verTodos,
+                color = RattiColor.Ink,
+                maxLines = 1,
+            )
+        }
     }
 }
 
 @Composable
-private fun DetalleCiclo(
+internal fun DetalleCiclo(
     ciclo: CicloHistorial,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier,
+    puedeComparar: Boolean = false,
+    onElegirMes: () -> Unit = {},
+    onComparar: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding(),
     ) {
-        NavHistorial(titulo = ciclo.mes, onVolver = onVolver)
+        NavHistorial(titulo = ciclo.mes, onVolver = onVolver, onTitulo = onElegirMes)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -398,6 +476,10 @@ private fun DetalleCiclo(
             verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionGap),
         ) {
             HeroCiclo(ciclo)
+            if (puedeComparar) {
+                AccionComparar(onClick = onComparar)
+            }
+            TicketAhorro(ciclo)
             if (ciclo.categorias.isEmpty()) {
                 Text(
                     text = stringResource(R.string.historial_sin_categorias),
@@ -429,9 +511,38 @@ private fun DetalleCiclo(
 }
 
 @Composable
+private fun AccionComparar(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(RoundedCornerShape(RattiRadius.row))
+            .background(RattiColor.White)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 16.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.historial_comparar),
+            modifier = Modifier.weight(1f),
+            style = RattiType.categoryAmount,
+            color = RattiColor.Ink,
+            maxLines = 1,
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_abajo),
+            contentDescription = null,
+            tint = RattiColor.Cobalt,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
 private fun NavHistorial(
     titulo: String,
     onVolver: () -> Unit,
+    onTitulo: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -453,15 +564,44 @@ private fun NavHistorial(
                 modifier = Modifier.size(24.dp),
             )
         }
-        Text(
-            text = titulo,
+        Box(
             modifier = Modifier.weight(1f),
-            style = RattiType.navTitle,
-            color = RattiColor.Ink,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            if (onTitulo == null) {
+                Text(
+                    text = titulo,
+                    style = RattiType.navTitle,
+                    color = RattiColor.Ink,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RattiRadius.full))
+                        .background(RattiColor.Ink.copy(alpha = 0.08f))
+                        .clickable(role = Role.Button, onClick = onTitulo)
+                        .padding(start = 14.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = titulo,
+                        style = RattiType.navTitle,
+                        color = RattiColor.Ink,
+                        maxLines = 1,
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_abajo),
+                        contentDescription = stringResource(R.string.historial_elegi_mes),
+                        tint = RattiColor.Ink,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
         Spacer(modifier = Modifier.size(44.dp))
     }
 }
@@ -647,6 +787,7 @@ private fun HistorialNoviembrePreview() {
         DetalleCiclo(
             ciclo = DatosHistorial.ciclos.first { it.actual },
             onVolver = {},
+            puedeComparar = true,
         )
     }
 }

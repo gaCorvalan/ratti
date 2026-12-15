@@ -58,17 +58,13 @@ internal fun TarjetaSobraSueldo(
 
     val sinSueldo = estado == EstadoSobraSueldo.SinSueldo
     val datoIncompleto = estado == EstadoSobraSueldo.DatoIncompleto
-    val enRojo = estado == EstadoSobraSueldo.EnRojo
-    val alCobrar = estado == EstadoSobraSueldo.DiaDeCobro
-    val montoPrincipal = vista.sobraSiguiente
-    val chips = when (estado) {
+    val ahorro = vista.ahorroDelMesArs
+    val sinAhorro = ahorro == null
+    val chips = if (sinAhorro) {
+        R.string.sobra_chip_falta_dato
+    } else when (estado) {
         EstadoSobraSueldo.SinSueldo, EstadoSobraSueldo.DatoIncompleto -> R.string.sobra_chip_falta_dato
         else -> R.string.sobra_chip_estimado
-    }
-    val etiqueta = if (enRojo) {
-        R.string.sobra_titulo_falta
-    } else {
-        R.string.sobra_titulo
     }
 
     Column(
@@ -94,7 +90,7 @@ internal fun TarjetaSobraSueldo(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(etiqueta),
+                text = stringResource(R.string.sobra_titulo),
                 style = RattiType.captionBold.copy(letterSpacing = 0.66.sp),
                 color = RattiColor.Cream.copy(alpha = 0.75f),
                 maxLines = 1,
@@ -116,20 +112,11 @@ internal fun TarjetaSobraSueldo(
         }
 
         Text(
-            text = when {
-                sinSueldo -> stringResource(R.string.sobra_falta_sueldo)
-                datoIncompleto -> stringResource(R.string.sobra_falta_otro_dato)
-                montoPrincipal != null -> pesos(montoPrincipal)
-                else -> stringResource(R.string.sobra_falta_otro_dato)
-            },
-            style = if (sinSueldo || datoIncompleto) {
-                RattiType.sobraAmountSmall
-            } else {
-                RattiType.sobraAmount
-            },
+            text = if (ahorro != null) pesos(ahorro) else stringResource(R.string.sobra_sin_dato),
+            style = if (sinAhorro) RattiType.sobraAmountSmall else RattiType.sobraAmount,
             color = when {
-                enRojo -> RattiColor.Pink
-                sinSueldo || datoIncompleto -> RattiColor.Cream
+                ahorro != null && ahorro < 0L -> RattiColor.Pink
+                sinAhorro -> RattiColor.Cream
                 else -> RattiColor.Lime
             },
             maxLines = 1,
@@ -137,22 +124,16 @@ internal fun TarjetaSobraSueldo(
         )
 
         Text(
-            text = when {
-                sinSueldo -> stringResource(R.string.sobra_sin_sueldo_descripcion)
-                datoIncompleto -> stringResource(R.string.sobra_dato_incompleto_descripcion)
-                enRojo -> stringResource(R.string.sobra_rojo_descripcion, vista.mesSiguiente)
-                estado == EstadoSobraSueldo.CambioDeCiclo -> stringResource(
-                    R.string.sobra_cambio_ciclo_descripcion,
-                    vista.mesSiguiente,
-                    vista.inicioCiclo?.let(::fecha).orEmpty(),
-                )
-                else -> stringResource(R.string.sobra_descripcion, vista.mesSiguiente)
+            text = if (sinAhorro) {
+                stringResource(R.string.sobra_sin_ahorro_descripcion)
+            } else {
+                stringResource(R.string.sobra_descripcion)
             },
             style = RattiType.sobraDescripcion,
             color = RattiColor.Cream.copy(alpha = 0.85f),
         )
 
-        if (!sinSueldo && !datoIncompleto && montoPrincipal != null) {
+        if (!sinAhorro && !sinSueldo && !datoIncompleto && vista.sobraSiguiente != null) {
             BarraSobra(vista)
             ReferenciasSobra()
         }

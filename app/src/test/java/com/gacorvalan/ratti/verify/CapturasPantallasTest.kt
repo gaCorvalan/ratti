@@ -10,6 +10,9 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.gacorvalan.ratti.ui.ahorros.AhorrosScreen
 import com.gacorvalan.ratti.ui.ahorros.ejemploConTipoDeCambio
 import com.gacorvalan.ratti.ui.historial.DatosHistorial
+import com.gacorvalan.ratti.ui.historial.DetalleCiclo
+import com.gacorvalan.ratti.ui.historial.ElegirComparacionCaptura
+import com.gacorvalan.ratti.ui.historial.ElegirMesCaptura
 import com.gacorvalan.ratti.ui.historial.HistorialContenido
 import com.gacorvalan.ratti.ui.inicio.ContenidoInicio
 import com.gacorvalan.ratti.ui.inicio.DatosEjemplo
@@ -94,6 +97,70 @@ class CapturasPantallasTest {
     fun historial() {
         capturar("historial") {
             HistorialContenido(ciclos = DatosHistorial.ciclos)
+        }
+    }
+
+    @Test
+    fun historialDetalle() {
+        capturar("historial-detalle") {
+            HistorialContenido(ciclos = DatosHistorial.ciclos, mesInicial = "noviembre")
+        }
+    }
+
+    @Test
+    fun historialComparar() {
+        capturar("historial-comparar") {
+            HistorialContenido(
+                ciclos = DatosHistorial.ciclos,
+                mesInicial = "noviembre",
+                compararInicial = "octubre",
+            )
+        }
+    }
+
+    @Test
+    fun historialNegativo() {
+        capturar("historial-negativo") {
+            DetalleCiclo(
+                ciclo = DatosHistorial.ciclos.first { it.id == "septiembre" },
+                onVolver = {},
+                puedeComparar = true,
+            )
+        }
+    }
+
+    @Test
+    fun historialElegirMes() {
+        capturar("historial-elegir-mes") {
+            ElegirMesCaptura(DatosHistorial.ciclos, "noviembre")
+        }
+    }
+
+    @Test
+    fun historialElegirComparar() {
+        val ciclos = DatosHistorial.ciclos
+        capturar("historial-elegir-comparar") {
+            ElegirComparacionCaptura(
+                ciclos = ciclos,
+                referencia = ciclos.first { it.id == "noviembre" },
+                elegidoId = "octubre",
+            )
+        }
+    }
+
+    @Test
+    fun inicioSinAhorro() {
+        capturar("inicio-sin-ahorro") {
+            ContenidoInicio(
+                estado = DatosEjemplo.inicio,
+                modifier = Modifier.fillMaxSize(),
+                onTarjeta = {},
+                onVerTodos = {},
+                onSobraSueldo = {},
+                onSalir = {},
+                aviso = null,
+                sobraSueldo = sobraEjemploPreview().copy(ahorroDelMesArs = null),
+            )
         }
     }
 

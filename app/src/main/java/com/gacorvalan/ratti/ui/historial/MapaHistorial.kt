@@ -1,5 +1,6 @@
 package com.gacorvalan.ratti.ui.historial
 
+import com.gacorvalan.ratti.datos.modelo.AhorroDelMes
 import com.gacorvalan.ratti.datos.modelo.MesHistorial
 import com.gacorvalan.ratti.datos.nombreDeMes
 import com.gacorvalan.ratti.ui.inicio.pesosEnteros
@@ -25,8 +26,24 @@ private fun MesHistorial.aCiclo(codigoActual: String): CicloHistorial {
         categorias = categorias
             .map { CategoriaHistorial(it.categoria, pesosEnteros(it.monto)) }
             .filter { it.monto != 0L },
+        ahorro = ahorro.aCiclo(),
     )
 }
+
+private fun AhorroDelMes.aCiclo(): AhorroCiclo = AhorroCiclo(
+    sueldoArs = enteros(sueldoArs),
+    sueldoUsdc = enteros(sueldoUsdc),
+    alquiler = enteros(alquiler),
+    tarjetas = enteros(tarjetas),
+    imprevistos = enteros(imprevistos),
+    ahorroArs = enteros(ahorroArs),
+    ahorroUsdc = enteros(ahorroUsdc),
+    otrosArs = enteros(otrosArs),
+    otrosUsdc = enteros(otrosUsdc),
+)
+
+private fun enteros(valor: Double?): Long? =
+    valor?.takeIf { it.isFinite() }?.let(::pesosEnteros)
 
 private fun fechaCorta(fecha: LocalDate): String {
     val dia = fecha.dayOfMonth.toString().padStart(2, '0')
