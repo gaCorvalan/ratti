@@ -19,3 +19,4 @@
 14. **Tarjetas accesibles** — hecho. Pestaña propia y deslizar la tarjeta de arriba (#34).
 15. **Plegar por tipo en Tarjetas** — hecho. En Resumen, ordenar por Tipo agrupa con encabezado, cantidad y subtotal, y se pliega al toque (#41).
 16. **Íconos por categoría** — hecho. Inicio, VER TODOS y el resumen y los consumos de la tarjeta usan el ícono de la categoría. Cuotas e Historial no cambian (#45).
+17. **Ahorros v2** — hecho. Metas con cara: progreso, hitos y el detalle de cada fondo (#36).

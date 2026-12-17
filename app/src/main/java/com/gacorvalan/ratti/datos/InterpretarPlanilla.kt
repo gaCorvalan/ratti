@@ -32,7 +32,10 @@ internal fun interpretarPlanilla(
         ),
         ultimosMovimientos = ultimosMovimientos(movimientos),
         historial = historial,
-        ahorros = interpretarAhorros(pestanas.grilla("Fondos")),
+        ahorros = interpretarAhorros(
+            pestanas.grilla("Fondos"),
+            pestanas.grilla("Movimientos de ahorro"),
+        ),
         sobraSueldo = interpretarSobraSueldo(
             semaforo = semaforo,
             proximoMes = proximoMes,

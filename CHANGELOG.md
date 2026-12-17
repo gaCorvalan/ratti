@@ -1,5 +1,6 @@
 # Changelog
 
+- Ahorros: metas con cara, hitos con festejo una sola vez y el detalle de cada fondo.
 - Filas de gastos: el círculo muestra el ícono y el color de la categoría, y lo desconocido cae en el genérico (#45).
 - Ciclo: el workflow mueve las etiquetas 4 y 5 cuando el PR dice `Closes #N`.
 - Verificación: `scripts/verify.sh` corre tests, lint, el APK y capturas de ejemplo. El CI usa el mismo script.

@@ -91,6 +91,10 @@ resumen() {
     echo "  verify-output/tarjeta-tipo-abierto.png"
     echo "  verify-output/tarjeta-tipo-plegado.png"
     echo "  verify-output/ahorros.png"
+    echo "  verify-output/ahorros-colchon.png"
+    echo "  verify-output/ahorros-casa.png"
+    echo "  verify-output/ahorros-dolares.png"
+    echo "  verify-output/ahorros-fondo.png"
     echo "  verify-output/historial.png"
   fi
   echo "Tiempo total: $(fmt_tiempo "$total")"
@@ -278,7 +282,7 @@ if quiere screens; then
   mkdir -p verify-output
   if ./gradlew :app:testDebugUnitTest -Pratti.capturas=true --tests com.gacorvalan.ratti.verify.CapturasPantallasTest; then
     faltan=()
-    for nombre in inicio tarjeta tarjeta-tipo-abierto tarjeta-tipo-plegado ahorros historial; do
+    for nombre in inicio tarjeta tarjeta-tipo-abierto tarjeta-tipo-plegado ahorros ahorros-colchon ahorros-casa ahorros-dolares ahorros-fondo historial; do
       archivo="verify-output/${nombre}.png"
       if [[ ! -s "$archivo" ]]; then
         faltan+=("$archivo")

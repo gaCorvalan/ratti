@@ -123,28 +123,6 @@
     </issue>
 
     <issue
-        id="StringFormatInvalid"
-        message="Incorrect formatting string `ahorros_sin_papeles`; missing conversion character in &apos;`% a`&apos;?"
-        errorLine1="    &lt;string name=&quot;ahorros_sin_papeles&quot;>Sin papeles · 100% a Casa&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="178"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;objetivos&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;ahorros_sin_asignar_objetivos&quot;>Sin asignar %1$s · %2$d objetivos&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="162"
-            column="5"/>
-    </issue>
-
-    <issue
         id="ObsoleteSdkInt"
         message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.">
         <location
