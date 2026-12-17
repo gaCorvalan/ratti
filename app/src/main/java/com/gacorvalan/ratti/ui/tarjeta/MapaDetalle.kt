@@ -6,7 +6,8 @@ import com.gacorvalan.ratti.datos.modelo.Cuota
 import com.gacorvalan.ratti.datos.modelo.FijoTarjeta
 import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
-import com.gacorvalan.ratti.ui.inicio.ColorConsumo
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
+import com.gacorvalan.ratti.ui.categoria.categoriaDe
 import com.gacorvalan.ratti.ui.inicio.ColorTarjeta
 import com.gacorvalan.ratti.ui.inicio.idTarjeta
 import com.gacorvalan.ratti.ui.inicio.pesosEnteros
@@ -36,8 +37,7 @@ internal data class ConsumoDetalle(
     val comercio: String,
     val meta: String,
     val monto: Long,
-    val inicial: String,
-    val color: ColorConsumo,
+    val rubro: CategoriaGasto,
 )
 
 internal data class CuotaDetalle(
@@ -87,15 +87,10 @@ private fun Tarjeta.aDetalle(indice: Int, finanzas: ModeloFinanzas, hoy: LocalDa
     )
 }
 
-private fun armarResumen(tarjeta: Tarjeta, inicio: LocalDate, cierre: LocalDate): List<ItemResumen> {
-    val crudos = buildList {
-        tarjeta.fijos.forEachIndexed { indice, fijo -> add(fijo.aItem(indice, inicio, cierre)) }
-        tarjeta.cuotas.forEachIndexed { indice, cuota -> add(cuota.aItem(indice, inicio, cierre)) }
-        tarjeta.consumos.forEachIndexed { indice, consumo -> add(consumo.aItem(indice)) }
-    }
-    return crudos.mapIndexed { indice, item ->
-        item.copy(color = COLORES[indice % COLORES.size])
-    }
+private fun armarResumen(tarjeta: Tarjeta, inicio: LocalDate, cierre: LocalDate): List<ItemResumen> = buildList {
+    tarjeta.fijos.forEachIndexed { indice, fijo -> add(fijo.aItem(indice, inicio, cierre)) }
+    tarjeta.cuotas.forEachIndexed { indice, cuota -> add(cuota.aItem(indice, inicio, cierre)) }
+    tarjeta.consumos.forEachIndexed { indice, consumo -> add(consumo.aItem(indice)) }
 }
 
 private fun FijoTarjeta.aItem(indice: Int, inicio: LocalDate, cierre: LocalDate): ItemResumen {
@@ -110,8 +105,7 @@ private fun FijoTarjeta.aItem(indice: Int, inicio: LocalDate, cierre: LocalDate)
         aproximada = ubicada.aproximada,
         categoria = categoria,
         avance = null,
-        inicial = inicialDe(concepto),
-        color = COLORES.first(),
+        rubro = categoriaDe(categoria),
     )
 }
 
@@ -126,8 +120,7 @@ private fun Cuota.aItem(indice: Int, inicio: LocalDate, cierre: LocalDate): Item
         aproximada = ubicada.aproximada,
         categoria = categoria,
         avance = "$actual de $total",
-        inicial = inicialDe(descripcion),
-        color = COLORES.first(),
+        rubro = categoriaDe(categoria),
     )
 }
 
@@ -140,8 +133,7 @@ private fun ConsumoTarjeta.aItem(indice: Int) = ItemResumen(
     aproximada = false,
     categoria = categoria,
     avance = null,
-    inicial = inicialDe(comercio),
-    color = COLORES.first(),
+    rubro = categoriaDe(categoria),
 )
 
 private fun ConsumoTarjeta.aDetalle(indice: Int, hoy: LocalDate) = ConsumoDetalle(
@@ -149,8 +141,7 @@ private fun ConsumoTarjeta.aDetalle(indice: Int, hoy: LocalDate) = ConsumoDetall
     comercio = comercio.trim().ifBlank { "Sin comercio" },
     meta = metaConsumo(categoria, fecha, hoy),
     monto = pesosEnteros(monto),
-    inicial = inicialDe(comercio),
-    color = COLORES[indice % COLORES.size],
+    rubro = categoriaDe(categoria),
 )
 
 private fun Cuota.aDetalle(indice: Int): CuotaDetalle {
@@ -180,11 +171,6 @@ private fun cuando(fecha: LocalDate?, hoy: LocalDate): String? = when (fecha) {
     else -> "${fecha.dayOfMonth} ${MESES[fecha.monthValue - 1]}"
 }
 
-private fun inicialDe(comercio: String): String {
-    val letra = comercio.trim().firstOrNull { it.isLetterOrDigit() } ?: return "·"
-    return letra.uppercase(localeAr)
-}
-
 internal fun fechaCorta(dia: Int, mes: Int): String {
     val d = dia.toString().padStart(2, '0')
     val m = mes.toString().padStart(2, '0')
@@ -201,12 +187,4 @@ private val localeAr: Locale = Locale.forLanguageTag("es-AR")
 
 private val MESES = listOf(
     "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC",
-)
-
-private val COLORES = listOf(
-    ColorConsumo.Teal,
-    ColorConsumo.Rosa,
-    ColorConsumo.Naranja,
-    ColorConsumo.Lima,
-    ColorConsumo.Cobalto,
 )

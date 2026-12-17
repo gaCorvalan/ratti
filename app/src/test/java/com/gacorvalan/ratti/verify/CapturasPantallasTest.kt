@@ -19,7 +19,9 @@ import com.gacorvalan.ratti.ui.historial.HistorialContenido
 import com.gacorvalan.ratti.ui.inicio.ContenidoInicio
 import com.gacorvalan.ratti.ui.inicio.DatosEjemplo
 import com.gacorvalan.ratti.ui.sobra.sobraEjemploPreview
+import com.gacorvalan.ratti.ui.tarjeta.OrdenResumen
 import com.gacorvalan.ratti.ui.tarjeta.PestanaTarjeta
+import com.gacorvalan.ratti.ui.tarjeta.TipoItem
 import com.gacorvalan.ratti.ui.tarjeta.VistaPreview
 import com.gacorvalan.ratti.ui.tarjeta.ejemploVisa
 import com.gacorvalan.ratti.ui.theme.RattiTheme
@@ -59,6 +61,25 @@ class CapturasPantallasTest {
     fun tarjeta() {
         capturar("tarjeta") {
             VistaPreview(ejemploVisa, PestanaTarjeta.Resumen)
+        }
+    }
+
+    @Test
+    fun tarjetaTipoAbierta() {
+        capturar("tarjeta-tipo-abierto") {
+            VistaPreview(ejemploVisa, PestanaTarjeta.Resumen, OrdenResumen.Tipo)
+        }
+    }
+
+    @Test
+    fun tarjetaTipoPlegada() {
+        capturar("tarjeta-tipo-plegado") {
+            VistaPreview(
+                ejemploVisa,
+                PestanaTarjeta.Resumen,
+                OrdenResumen.Tipo,
+                setOf(TipoItem.Fijo, TipoItem.Suscripcion),
+            )
         }
     }
 

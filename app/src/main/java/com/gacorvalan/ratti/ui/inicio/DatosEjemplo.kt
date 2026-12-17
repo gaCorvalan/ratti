@@ -1,5 +1,7 @@
 package com.gacorvalan.ratti.ui.inicio
 
+import com.gacorvalan.ratti.ui.categoria.categoriaDe
+
 /** Inicio, `170:512`. */
 object DatosEjemplo {
     val inicio = EstadoInicio(
@@ -33,24 +35,21 @@ object DatosEjemplo {
                 comercio = "Jumbo",
                 categoria = "SUPER",
                 monto = 48_320L,
-                inicial = "J",
-                color = ColorConsumo.Teal,
+                rubro = categoriaDe("SUPER"),
             ),
             ConsumoInicio(
                 id = "rappi",
                 comercio = "Rappi",
                 categoria = "COMIDA FUERA",
                 monto = 12_450L,
-                inicial = "R",
-                color = ColorConsumo.Rosa,
+                rubro = categoriaDe("COMIDA FUERA"),
             ),
             ConsumoInicio(
                 id = "ypf",
                 comercio = "YPF",
                 categoria = "TRANSPORTE",
                 monto = 32_100L,
-                inicial = "Y",
-                color = ColorConsumo.Naranja,
+                rubro = categoriaDe("TRANSPORTE"),
             ),
         ),
     )

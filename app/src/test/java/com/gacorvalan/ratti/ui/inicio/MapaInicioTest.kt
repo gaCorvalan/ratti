@@ -7,6 +7,7 @@ import com.gacorvalan.ratti.datos.modelo.ModeloFinanzas
 import com.gacorvalan.ratti.datos.modelo.Movimiento
 import com.gacorvalan.ratti.datos.modelo.ResumenCiclo
 import com.gacorvalan.ratti.datos.modelo.Tarjeta
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,7 +66,10 @@ class MapaInicioTest {
 
         assertEquals(listOf("Jumbo", "Rappi", "Ypf"), inicio.consumos.map { it.comercio })
         assertEquals(listOf("SUPER", "COMIDA FUERA", "NAFTA"), inicio.consumos.map { it.categoria })
-        assertEquals(listOf("J", "R", "Y"), inicio.consumos.map { it.inicial })
+        assertEquals(
+            listOf(CategoriaGasto.Super, CategoriaGasto.ComidaFuera, CategoriaGasto.Generico),
+            inicio.consumos.map { it.rubro },
+        )
         assertEquals(48_320L, inicio.consumos[0].monto)
     }
 

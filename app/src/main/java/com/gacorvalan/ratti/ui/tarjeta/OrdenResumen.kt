@@ -1,6 +1,7 @@
 package com.gacorvalan.ratti.ui.tarjeta
 
 import com.gacorvalan.ratti.datos.normalizar
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
 import java.time.LocalDate
 import java.util.Locale
 
@@ -31,13 +32,12 @@ internal data class ItemResumen(
     val categoria: String,
     /** "3 de 6", solo en cuotas. */
     val avance: String?,
-    val inicial: String,
-    val color: com.gacorvalan.ratti.ui.inicio.ColorConsumo,
+    val rubro: CategoriaGasto,
 )
 
 internal sealed interface BloqueResumen {
     data class Fila(val item: ItemResumen) : BloqueResumen
-    data class Subtotal(val tipo: TipoItem, val monto: Long) : BloqueResumen
+    data class Subtotal(val tipo: TipoItem, val monto: Long, val cantidad: Int) : BloqueResumen
 }
 
 internal fun etiquetaDe(tipo: TipoItem): String = when (tipo) {
@@ -72,6 +72,29 @@ internal fun metaDe(item: ItemResumen): String {
     return listOfNotNull(fecha, extra).joinToString(" · ")
 }
 
+/**
+ * Saca las filas de cada grupo plegado y deja el encabezado.
+ * Si no hay encabezados, no esconde nada: los grupos solo existen con el orden Tipo.
+ */
+internal fun aplicarPlegado(
+    bloques: List<BloqueResumen>,
+    plegados: Set<TipoItem>,
+): List<BloqueResumen> {
+    if (plegados.isEmpty()) return bloques
+    var grupoPlegado: TipoItem? = null
+    val visibles = mutableListOf<BloqueResumen>()
+    for (bloque in bloques) {
+        when (bloque) {
+            is BloqueResumen.Subtotal -> {
+                grupoPlegado = bloque.tipo.takeIf { it in plegados }
+                visibles += bloque
+            }
+            is BloqueResumen.Fila -> if (bloque.item.tipo != grupoPlegado) visibles += bloque
+        }
+    }
+    return visibles
+}
+
 internal fun ordenarResumen(items: List<ItemResumen>, orden: OrdenResumen): List<BloqueResumen> {
     if (orden == OrdenResumen.Tipo) return agruparPorTipo(items)
     val ordenadas = when (orden) {
@@ -97,7 +120,7 @@ private fun agruparPorTipo(items: List<ItemResumen>): List<BloqueResumen> {
     for (tipo in ORDEN_TIPO) {
         val grupo = items.filter { it.tipo == tipo }.sortedWith(porFechaReciente)
         if (grupo.isEmpty()) continue
-        bloques += BloqueResumen.Subtotal(tipo, grupo.sumOf { it.monto })
+        bloques += BloqueResumen.Subtotal(tipo, grupo.sumOf { it.monto }, grupo.size)
         bloques += grupo.map { BloqueResumen.Fila(it) }
     }
     return bloques

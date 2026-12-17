@@ -62,8 +62,10 @@ import androidx.compose.ui.util.lerp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gacorvalan.ratti.R
 import com.gacorvalan.ratti.datos.PlanillaRepositorio
+import com.gacorvalan.ratti.ui.categoria.CategoriaGasto
+import com.gacorvalan.ratti.ui.categoria.IconoCategoria
+import com.gacorvalan.ratti.ui.categoria.categoriaDe
 import com.gacorvalan.ratti.ui.inicio.CargaInicio
-import com.gacorvalan.ratti.ui.inicio.ColorConsumo
 import com.gacorvalan.ratti.ui.inicio.ColorTarjeta
 import com.gacorvalan.ratti.ui.inicio.InicioViewModel
 import com.gacorvalan.ratti.ui.inicio.idTarjeta
@@ -116,6 +118,7 @@ internal fun TarjetasScreen(
         indiceVisible(pantallas.map { TarjetaNav(it.id) }, tarjetaId)
     }
     var ordenes by rememberSaveable(stateSaver = OrdenesSaver) { mutableStateOf(emptyMap<String, String>()) }
+    var plegadosPorTarjeta by remember { mutableStateOf(emptyMap<String, Set<TipoItem>>()) }
     var hojaOrdenar by rememberSaveable { mutableStateOf(false) }
     val idVisible = pantallas.getOrNull(indice ?: -1)?.id
     val orden = ordenDe(ordenes, idVisible)
@@ -134,9 +137,15 @@ internal fun TarjetasScreen(
                 indice = indice,
                 pestana = pestana,
                 ordenes = ordenes,
+                plegadosPorTarjeta = plegadosPorTarjeta,
                 onPestana = onPestana,
                 onTarjetaVisible = onTarjetaVisible,
                 onOrdenar = { hojaOrdenar = true },
+                onAlternar = { id, tipo ->
+                    val actual = plegadosPorTarjeta[id].orEmpty()
+                    val siguiente = if (tipo in actual) actual - tipo else actual + tipo
+                    plegadosPorTarjeta = plegadosPorTarjeta + (id to siguiente)
+                },
             )
         }
     }
@@ -145,6 +154,9 @@ internal fun TarjetasScreen(
             elegida = orden,
             onElegir = { elegido ->
                 ordenes = ordenes + (idVisible to elegido.name)
+                if (elegido == OrdenResumen.Tipo) {
+                    plegadosPorTarjeta = plegadosPorTarjeta - idVisible
+                }
                 hojaOrdenar = false
             },
             onCerrar = { hojaOrdenar = false },
@@ -199,9 +211,11 @@ private fun ColumnScope.CuerpoTarjetas(
     indice: Int,
     pestana: PestanaTarjeta,
     ordenes: Map<String, String>,
+    plegadosPorTarjeta: Map<String, Set<TipoItem>>,
     onPestana: (PestanaTarjeta) -> Unit,
     onTarjetaVisible: (String) -> Unit,
     onOrdenar: () -> Unit,
+    onAlternar: (String, TipoItem) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = indice, pageCount = { pantallas.size })
     val indiceActual by rememberUpdatedState(indice)
@@ -251,11 +265,14 @@ private fun ColumnScope.CuerpoTarjetas(
         ) {
             Segmentos(activa = pestana, onElegir = onPestana)
             ListasAlineadas(posicion = posicion, cantidad = pantallas.size) { pagina ->
+                val id = pantallas[pagina].id
                 ListaDeTarjeta(
                     detalle = pantallas[pagina].detalle,
                     pestana = pestana,
-                    orden = ordenDe(ordenes, pantallas[pagina].id),
+                    orden = ordenDe(ordenes, id),
                     onOrdenar = onOrdenar,
+                    plegados = plegadosPorTarjeta[id].orEmpty(),
+                    onAlternar = { tipo -> onAlternar(id, tipo) },
                 )
             }
         }
@@ -268,10 +285,18 @@ private fun ListaDeTarjeta(
     pestana: PestanaTarjeta,
     orden: OrdenResumen,
     onOrdenar: () -> Unit,
+    plegados: Set<TipoItem> = emptySet(),
+    onAlternar: (TipoItem) -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner)) {
         when (pestana) {
-            PestanaTarjeta.Resumen -> ListaResumen(detalle, ordenarResumen(detalle.resumen, orden), onOrdenar)
+            PestanaTarjeta.Resumen -> ListaResumen(
+                detalle = detalle,
+                bloques = ordenarResumen(detalle.resumen, orden),
+                onOrdenar = onOrdenar,
+                plegados = plegados,
+                onAlternar = onAlternar,
+            )
             PestanaTarjeta.Consumos -> {
                 val consumos = detalle.resumen.filter { it.tipo == TipoItem.Consumo }
                 if (consumos.isEmpty()) {
@@ -385,14 +410,21 @@ private fun ListaResumen(
     detalle: DetalleTarjeta,
     bloques: List<BloqueResumen>,
     onOrdenar: () -> Unit,
+    plegados: Set<TipoItem> = emptySet(),
+    onAlternar: (TipoItem) -> Unit = {},
 ) {
+    val visibles = aplicarPlegado(bloques, plegados)
     EncabezadoResumen(cantidad = detalle.resumen.size, onOrdenar = onOrdenar)
-    if (bloques.isEmpty()) {
+    if (visibles.isEmpty()) {
         VacioEnLista(stringResource(R.string.sin_resumen))
     } else {
-        bloques.forEach { bloque ->
+        visibles.forEach { bloque ->
             when (bloque) {
-                is BloqueResumen.Subtotal -> FilaSubtotal(bloque)
+                is BloqueResumen.Subtotal -> FilaSubtotal(
+                    subtotal = bloque,
+                    plegado = bloque.tipo in plegados,
+                    onClick = { onAlternar(bloque.tipo) },
+                )
                 is BloqueResumen.Fila -> FilaEtiqueta(bloque.item)
             }
         }
@@ -635,14 +667,6 @@ private fun Segmentos(
 
 @Composable
 private fun FilaEtiqueta(item: ItemResumen) {
-    val fondo = when (item.color) {
-        ColorConsumo.Teal -> RattiColor.Teal
-        ColorConsumo.Rosa -> RattiColor.Pink
-        ColorConsumo.Naranja -> RattiColor.Tangerine
-        ColorConsumo.Lima -> RattiColor.Lime
-        ColorConsumo.Cobalto -> RattiColor.Cobalt
-    }
-    val tinta = if (item.color == ColorConsumo.Cobalto) RattiColor.White else RattiColor.Ink
     val meta = metaDe(item)
     Row(
         modifier = Modifier
@@ -654,19 +678,7 @@ private fun FilaEtiqueta(item: ItemResumen) {
         horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .background(fondo, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = item.inicial,
-                style = RattiType.badgeInitial,
-                color = tinta,
-                textAlign = TextAlign.Center,
-            )
-        }
+        IconoCategoria(item.rubro)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -713,16 +725,34 @@ private fun FilaEtiqueta(item: ItemResumen) {
 }
 
 @Composable
-private fun FilaSubtotal(subtotal: BloqueResumen.Subtotal) {
+private fun FilaSubtotal(
+    subtotal: BloqueResumen.Subtotal,
+    plegado: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(RattiRadius.row))
             .background(RattiColor.White)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = RattiSpace.cardPadding, vertical = RattiSpace.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
     ) {
+        Icon(
+            painter = painterResource(
+                if (plegado) R.drawable.ic_chevron_grupo_plegado else R.drawable.ic_chevron_grupo_abierto,
+            ),
+            contentDescription = null,
+            tint = RattiColor.Ink,
+            modifier = Modifier.size(16.dp),
+        )
         Text(
             text = stringResource(
                 when (subtotal.tipo) {
@@ -732,10 +762,15 @@ private fun FilaSubtotal(subtotal: BloqueResumen.Subtotal) {
                     TipoItem.Consumo -> R.string.grupo_consumos
                 },
             ),
-            modifier = Modifier.weight(1f),
             style = RattiType.totalLabel,
             color = RattiColor.Ink,
         )
+        Text(
+            text = subtotal.cantidad.toString(),
+            style = RattiType.listCount,
+            color = RattiColor.Ink60,
+        )
+        Spacer(Modifier.weight(1f))
         Text(
             text = pesos(subtotal.monto),
             style = RattiType.txAmount,
@@ -882,14 +917,6 @@ private fun OpcionOrdenar(
 
 @Composable
 private fun FilaConsumoDetalle(consumo: ConsumoDetalle) {
-    val fondo = when (consumo.color) {
-        ColorConsumo.Teal -> RattiColor.Teal
-        ColorConsumo.Rosa -> RattiColor.Pink
-        ColorConsumo.Naranja -> RattiColor.Tangerine
-        ColorConsumo.Lima -> RattiColor.Lime
-        ColorConsumo.Cobalto -> RattiColor.Cobalt
-    }
-    val tinta = if (consumo.color == ColorConsumo.Cobalto) RattiColor.White else RattiColor.Ink
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -900,19 +927,7 @@ private fun FilaConsumoDetalle(consumo: ConsumoDetalle) {
         horizontalArrangement = Arrangement.spacedBy(RattiSpace.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .background(fondo, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = consumo.inicial,
-                style = RattiType.badgeInitial,
-                color = tinta,
-                textAlign = TextAlign.Center,
-            )
-        }
+        IconoCategoria(consumo.rubro)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1059,7 +1074,12 @@ private fun DetalleVacioPreview() {
 }
 
 @Composable
-internal fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
+internal fun VistaPreview(
+    detalle: DetalleTarjeta,
+    pestana: PestanaTarjeta,
+    orden: OrdenResumen = OrdenResumen.FechaReciente,
+    plegados: Set<TipoItem> = emptySet(),
+) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         CabeceraTarjetas()
         Column(
@@ -1080,7 +1100,21 @@ internal fun VistaPreview(detalle: DetalleTarjeta, pestana: PestanaTarjeta) {
                 verticalArrangement = Arrangement.spacedBy(RattiSpace.sectionInner),
             ) {
                 Segmentos(activa = pestana, onElegir = {})
-                ListaDeTarjeta(detalle, pestana, OrdenResumen.FechaReciente, onOrdenar = {})
+                var plegadosEstado by remember { mutableStateOf(plegados) }
+                ListaDeTarjeta(
+                    detalle,
+                    pestana,
+                    orden,
+                    onOrdenar = {},
+                    plegados = plegadosEstado,
+                    onAlternar = { tipo ->
+                        plegadosEstado = if (tipo in plegadosEstado) {
+                            plegadosEstado - tipo
+                        } else {
+                            plegadosEstado + tipo
+                        }
+                    },
+                )
             }
         }
     }
@@ -1103,8 +1137,7 @@ internal val ejemploVisa = DetalleTarjeta(
             aproximada = false,
             categoria = "Casa/hogar",
             avance = null,
-            inicial = "L",
-            color = ColorConsumo.Teal,
+            rubro = categoriaDe("Casa/hogar"),
         ),
         ItemResumen(
             id = "net",
@@ -1115,8 +1148,7 @@ internal val ejemploVisa = DetalleTarjeta(
             aproximada = false,
             categoria = "Suscripciones",
             avance = null,
-            inicial = "S",
-            color = ColorConsumo.Rosa,
+            rubro = categoriaDe("Suscripciones"),
         ),
         ItemResumen(
             id = "tv",
@@ -1127,8 +1159,7 @@ internal val ejemploVisa = DetalleTarjeta(
             aproximada = true,
             categoria = "Casa/hogar",
             avance = "2 de 6",
-            inicial = "T",
-            color = ColorConsumo.Naranja,
+            rubro = categoriaDe("Casa/hogar"),
         ),
         ItemResumen(
             id = "jumbo",
@@ -1139,16 +1170,15 @@ internal val ejemploVisa = DetalleTarjeta(
             aproximada = false,
             categoria = "Super",
             avance = null,
-            inicial = "A",
-            color = ColorConsumo.Lima,
+            rubro = categoriaDe("Super"),
         ),
     ),
     consumos = listOf(
-        ConsumoDetalle("1", "Jumbo", "SUPER · HOY", 48_320L, "J", ColorConsumo.Teal),
-        ConsumoDetalle("2", "Rappi", "COMIDA FUERA · HOY", 12_450L, "R", ColorConsumo.Rosa),
-        ConsumoDetalle("3", "YPF", "TRANSPORTE · AYER", 32_100L, "Y", ColorConsumo.Naranja),
-        ConsumoDetalle("4", "Coto", "SUPER · 8 NOV", 67_890L, "C", ColorConsumo.Lima),
-        ConsumoDetalle("5", "Netflix", "SUSCRIPCIONES · 7 NOV", 25_105L, "N", ColorConsumo.Cobalto),
+        ConsumoDetalle("1", "Jumbo", "SUPER · HOY", 48_320L, CategoriaGasto.Super),
+        ConsumoDetalle("2", "Rappi", "COMIDA FUERA · HOY", 12_450L, CategoriaGasto.ComidaFuera),
+        ConsumoDetalle("3", "YPF", "TRANSPORTE · AYER", 32_100L, CategoriaGasto.Transporte),
+        ConsumoDetalle("4", "Coto", "SUPER · 8 NOV", 67_890L, CategoriaGasto.Super),
+        ConsumoDetalle("5", "Netflix", "SUSCRIPCIONES · 7 NOV", 25_105L, CategoriaGasto.Suscripciones),
     ),
     cuotas = listOf(
         CuotaDetalle("tv", "TV Samsung", 85_400L, "2 DE 6", 341_600L, 2f / 6f),
